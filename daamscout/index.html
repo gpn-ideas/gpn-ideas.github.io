@@ -262,6 +262,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(n);
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+const imgUrl = u => /^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(u || "") ? u : safeUrl(u);
 
 const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, store:null, photo:null };
 
@@ -394,7 +395,7 @@ function visibleItems() {
 
 /* ---------- render ---------- */
 function thumb(i) {
-  return i.image ? `<div class="thumb"><img src="${esc(safeUrl(i.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+  return i.image ? `<div class="thumb"><img src="${esc(imgUrl(i.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
                  : `<div class="thumb"><span class="ph">${esc((i.store || "?")[0])}</span></div>`;
 }
 function metaBits(i) {
