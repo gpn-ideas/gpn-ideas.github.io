@@ -264,7 +264,7 @@ const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
 const imgUrl = u => /^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(u || "") ? u : safeUrl(u);
 
-const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, store:null, photo:null };
+const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, runId:0, pending:0, auto:false, store:null, photo:null };
 
 /* ---------- mode indicator ---------- */
 if (!API_BASE) { $("modeDot").classList.add("demo"); $("modeText").textContent = "Demo mode · sample prices"; }
@@ -341,12 +341,29 @@ async function run() {
     state.q = q; state.store = null; state.unverified = false;
     if (!API_BASE) { await new Promise(r => setTimeout(r, 650)); state.items = demoData(q); state.demo = true; }
     else {
-      const r = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Search failed. Please try again.");
-      state.items = d.items || []; state.demo = false;
+      const id = ++state.runId; state.items = []; state.demo = false; state.pending = 2; state.auto = false;
+      let ok = 0, lastErr = null;
+      await Promise.all(["shop", "amazon"].map(async part => {
+        try {
+          const r = await fetch(API_BASE + "/search?part=" + part + "&q=" + encodeURIComponent(q));
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "Search failed. Please try again.");
+          if (id !== state.runId) return;
+          const key = i => i.store + "|" + i.price + "|" + i.title.slice(0, 40);
+          const seen = new Set(state.items.map(key));
+          for (const i of d.items || []) if (!seen.has(key(i))) { seen.add(key(i)); state.items.push(i); }
+          ok++;
+        } catch (e) { lastErr = e; }
+        if (id !== state.runId) return;
+        state.pending--;
+        if (state.auto) { state.unverified = false; state.hideOdd = true; state.used = false; state.auto = false; }
+        if (ok && (state.items.length || !state.pending)) render();
+      }));
+      if (id !== state.runId) return;
+      if (!ok) throw lastErr || new Error("Search failed. Please try again.");
     }
-    render(); if (state.items.length) addRecent(q);
+    if (!API_BASE) render();
+    if (state.items.length) addRecent(q);
   } catch (err) {
     $("results").innerHTML = ""; banner(err.message || "Something went wrong.", true); storeLinks(q);
   } finally { $("goBtn").disabled = false; }
@@ -407,8 +424,8 @@ function metaBits(i) {
 }
 function render() {
   let { it, hidden, usedHidden, unvHidden, stores } = visibleItems();
-  if (!it.length && state.items.length && !state.unverified) { state.unverified = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
-  if (!it.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
+  if (!it.length && state.items.length && !state.unverified) { state.unverified = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
+  if (!it.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
   const R = $("results");
   if (!it.length) {
     R.innerHTML = `<div class="empty"><h2 style="margin:0 0 6px;color:var(--ink)">No offers found for “${esc(state.q)}”</h2><p>Try fewer or different words, or check the stores directly below.</p></div>`;
@@ -418,7 +435,7 @@ function render() {
   let h = "";
   if (state.demo) h += `<div class="banner"><span>ℹ️</span><div><b>Demo mode — these are sample prices, not real ones.</b> The layout and flow are exactly what the live site will show. Connect the backend (see README) to get real prices.</div></div>`;
   if (it.some(i => !isTrusted(i.store))) h += `<div class="banner"><span>⚠️</span><div><b>Some sellers below are not on our verified-retailer list.</b> Check the seller's reputation before you pay.</div></div>`;
-  h += `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>${it.length} offer${it.length > 1 ? "s" : ""} from ${new Set(it.map(i => i.store)).size} store${stores.length > 1 ? "s" : ""}, lowest price first${hidden ? ` · ${hidden} likely accessories/mismatches hidden` : ""}</p></div>
+  h += `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>${it.length} offer${it.length > 1 ? "s" : ""} from ${new Set(it.map(i => i.store)).size} store${stores.length > 1 ? "s" : ""}, lowest price first${state.pending ? " · still checking more stores…" : ""}${hidden ? ` · ${hidden} likely accessories/mismatches hidden` : ""}</p></div>
         <div><label class="toggle"><input type="checkbox" id="odd" ${state.hideOdd ? "checked" : ""}> Hide accessories &amp; mismatches</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="used" ${state.used ? "checked" : ""}> Include used &amp; refurbished${usedHidden ? ` (${usedHidden})` : ""}</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="unv" ${state.unverified ? "checked" : ""}> Include unverified sellers${unvHidden ? ` (${unvHidden})` : ""}</label></div></div>`;
   if (stores.length > 1) h += `<div class="chips"><button class="chip ${state.store ? "" : "on"}" data-s="">All stores</button>${stores.map(s => `<button class="chip ${state.store === s ? "on" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
   h += `<article class="best">${thumb(best)}
