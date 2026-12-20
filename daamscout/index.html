@@ -416,6 +416,11 @@ function attrs(text, isQuery) {
   if (kg) a.wt = Math.round(+kg[1] * 1000); else if (gm) a.wt = +gm[1];
   const pk = t.match(/\b(?:pack|set|combo|box)\s?of\s?(\d{1,3})\b|(?<![\d.])(\d{1,3})\s?(?:pcs|pieces|pc|nos)\b|\b(\d{1,2})\s?-?\s?pack\b/);
   if (pk) a.pack = +(pk[1] || pk[2] || pk[3]);
+  // "5 L, 3 L" or "2+3+5 Litre" is a set of several items, not one
+  const vols = new Set([...t.matchAll(/(?<![\d.])(\d+(?:\.\d+)?)\s?(l|ltr|ltrs|litre|litres|liter|liters|ml)\b/g)].map(m => Math.round(+m[1] * (m[2] === "ml" ? 1 : 1000))));
+  const plus = t.match(/(?:\d+(?:\.\d+)?\s?\+\s?)+\d+(?:\.\d+)?\s?(?:l|ltr|ltrs|litre|litres|liter|liters|ml)\b/);
+  const n = Math.max(vols.size, plus ? plus[0].split("+").length : 1);
+  if (n > 1 && !a.pack) a.pack = n;
   return a;
 }
 const DIMS = ["sto", "size", "vol", "wt", "pack"];
@@ -441,7 +446,7 @@ function visibleItems() {
     const STOP = ["best","for","with","and","the","new","latest","buy","online","price","cheap","cheapest","top","good","under","below","india","original","genuine","offer","deal","deals","lowest"];
     const qWords = state.q.toLowerCase().replace(/(?<![\d.])\d+(?:\.\d+)?\s?(?:gb|tb|inches|inch|in|cm|l|ltr|ltrs|litres?|liters?|ml|kgs?|g|gm|gms|grams?)\b/g, " ").split(/\s+/).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.includes(w));
     const VARIANTS = ["pro","plus","max","ultra","mini","lite","fe"];
-    const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit","lid","spare","replacement"];
+    const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit","spare","replacement","combo"];
     const before = it.length;
     const first = state.q.toLowerCase().split(/\s+/)[0] || "", rest = qWords.filter(w => w !== first);
     const brandLike = /^[a-z]{2,}$/.test(first), modelish = rest.some(w => /^[a-z]+\d+[a-z]*$/.test(w) || /^\d{3,}$/.test(w));
