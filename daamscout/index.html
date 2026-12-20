@@ -117,6 +117,7 @@ body.has-results .tries,body.has-results .hint{display:none}
 .row .p{text-align:right;white-space:nowrap}
 .row .p b{font-family:"Bricolage Grotesque",sans-serif;font-size:21px;letter-spacing:-.02em}
 .row .p span{display:block;font-size:12px;color:var(--warn);font-weight:600}
+.ok{font-size:11px;font-weight:700;color:var(--brand)}.best .ok{color:#7fe3b8}
 .pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
 
 .stores{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
@@ -214,12 +215,14 @@ const STORES = [
 ];
 const TRIES = ["iPhone 16 128GB","Prestige induction cooktop","Nike running shoes men","Samsung 43 inch 4K TV","Milton water bottle 1 litre"];
 
+const TRUSTED = new Set("amazon amazonin flipkart shopsy shopsybyflipkart croma cromaretail reliancedigital vijaysales tatacliq tatacliqluxury jiomart myntra ajio nykaa nykaafashion meesho snapdeal samsung samsungindia samsungshop apple appleindia iplanet aptronix imagine imagineonline unicorn unicornstore maplestore sangeetha sangeethamobiles poorvika poorvikamobiles bajajelectronics zepto blinkit bigbasket swiggyinstamart instamart pepperfry firstcry decathlon boat boatlifestyle oneplus oneplusindia mi miindia xiaomi xiaomiindia realme oppo vivo motorola lenskart pharmeasy tata1mg 1mg netmeds apollopharmacy purplle tira tirabeauty ikea urbanladder dmart dmartready hp hpindia dell dellindia lenovo lenovoindia asus lg lgindia sony sonycenter sonyindia philips ttkprestige ttkprestigelimited milton nike adidas puma bata titan fastrack fabindia westside shoppersstop lifestylestores pantaloons maxfashion hm zara uniqlo healthkart crossword bookswagon cashify hamleys woodland mamaearth wakefit hometown nilkamal havells bajajmall luluhypermarket naturesbasket moglix industrybuying".split(" "));
+const isTrusted = s => TRUSTED.has(String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(n);
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
 
-const state = { q:"", items:[], demo:false, hideOdd:true, used:false, store:null, photo:null };
+const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, store:null, photo:null };
 
 /* ---------- mode indicator ---------- */
 if (!API_BASE) { $("modeDot").classList.add("demo"); $("modeText").textContent = "Demo mode · sample prices"; }
@@ -274,7 +277,7 @@ async function run() {
         loading("Scanning stores…");
       }
     }
-    state.q = q; state.store = null;
+    state.q = q; state.store = null; state.unverified = false;
     if (!API_BASE) { await new Promise(r => setTimeout(r, 650)); state.items = demoData(q); state.demo = true; }
     else {
       const r = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
@@ -299,28 +302,31 @@ function banner(msg, err) {
 function median(a) { const s = [...a].sort((x,y) => x-y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
 function visibleItems() {
   let it = state.items.filter(i => i.price > 0);
-  let hidden = 0, usedHidden = 0;
+  let hidden = 0, usedHidden = 0, unvHidden = 0;
   if (!state.used) { const n = it.length; it = it.filter(i => !i.condition); usedHidden = n - it.length; }
-  if (state.hideOdd && it.length >= 5) {
+  if (!state.unverified) { const n = it.length; it = it.filter(i => isTrusted(i.store)); unvHidden = n - it.length; }
+  if (state.hideOdd && it.length) {
     const words = state.q.toLowerCase().split(/\s+/).filter(w => w.length > 2 || /\d/.test(w));
     const VARIANTS = ["pro","plus","max","ultra","mini","lite","fe"];
-    const med = median(it.map(i => i.price));
+    const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit"];
     const before = it.length;
     it = it.filter(i => {
       const t = i.title.toLowerCase();
       const tight = t.replace(/\s+/g, ""), tw = t.split(/[^a-z0-9]+/);
       const hit = words.filter(w => t.includes(w) || tight.includes(w)).length;
       if (VARIANTS.some(v => tw.includes(v) && !words.includes(v))) return false;
+      if (ACC.some(v => tw.includes(v) && !words.includes(v))) return false;
       if (words.some(w => /\d/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
-      const relevant = !words.length || hit / words.length >= 0.5;
-      return relevant && i.price >= med * 0.35 && i.price <= med * 3;     // far-off prices are usually accessories, bundles or listing errors
+      return !words.length || hit / words.length >= 0.5;
     });
+    if (it.length >= 2) { const med = median(it.map(i => i.price)); it = it.filter(i => i.price >= med * 0.35 && i.price <= med * 3); }
     hidden = before - it.length;
   }
   const stores = [...new Set(it.map(i => i.store))];
-  if (state.store) it = it.filter(i => i.store === state.store);
   it.sort((a,b) => a.price - b.price);
-  return { it, hidden, usedHidden, stores };
+  if (state.store) it = it.filter(i => i.store === state.store);
+  else { const seen = new Set(); it = it.filter(i => !seen.has(i.store) && seen.add(i.store)); }
+  return { it, hidden, usedHidden, unvHidden, stores };
 }
 
 /* ---------- render ---------- */
@@ -329,15 +335,16 @@ function thumb(i) {
                  : `<div class="thumb"><span class="ph">${esc((i.store || "?")[0])}</span></div>`;
 }
 function metaBits(i) {
-  const b = [`<span class="store">${esc(i.store)}</span>`];
+  const b = [`<span class="store">${esc(i.store)}</span>` + (isTrusted(i.store) ? ` <span class="ok">✓ Verified</span>` : ` <span class="pill">Unverified</span>`)];
   if (i.rating) b.push(`★ ${esc(i.rating)}${i.reviews ? ` (${esc(new Intl.NumberFormat("en-IN").format(i.reviews))})` : ""}`);
   if (i.delivery) b.push(esc(i.delivery));
   if (i.condition) b.push(`<span class="pill">${esc(i.condition)}</span>`);
   return b.join(" · ");
 }
 function render() {
-  let { it, hidden, usedHidden, stores } = visibleItems();
-  if (!it.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; ({ it, hidden, usedHidden, stores } = visibleItems()); }
+  let { it, hidden, usedHidden, unvHidden, stores } = visibleItems();
+  if (!it.length && state.items.length && !state.unverified) { state.unverified = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
+  if (!it.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
   const R = $("results");
   if (!it.length) {
     R.innerHTML = `<div class="empty"><h2 style="margin:0 0 6px;color:var(--ink)">No offers found for “${esc(state.q)}”</h2><p>Try fewer or different words, or check the stores directly below.</p></div>`;
@@ -346,8 +353,9 @@ function render() {
   const best = it[0], hi = it[it.length - 1].price, save = hi - best.price;
   let h = "";
   if (state.demo) h += `<div class="banner"><span>ℹ️</span><div><b>Demo mode — these are sample prices, not real ones.</b> The layout and flow are exactly what the live site will show. Connect the backend (see README) to get real prices.</div></div>`;
+  if (it.some(i => !isTrusted(i.store))) h += `<div class="banner"><span>⚠️</span><div><b>Some sellers below are not on our verified-retailer list.</b> Check the seller's reputation before you pay.</div></div>`;
   h += `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>${it.length} offer${it.length > 1 ? "s" : ""} from ${new Set(it.map(i => i.store)).size} store${stores.length > 1 ? "s" : ""}, lowest price first${hidden ? ` · ${hidden} likely accessories/mismatches hidden` : ""}</p></div>
-        <div><label class="toggle"><input type="checkbox" id="odd" ${state.hideOdd ? "checked" : ""}> Hide accessories &amp; mismatches</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="used" ${state.used ? "checked" : ""}> Include used &amp; refurbished${usedHidden ? ` (${usedHidden})` : ""}</label></div></div>`;
+        <div><label class="toggle"><input type="checkbox" id="odd" ${state.hideOdd ? "checked" : ""}> Hide accessories &amp; mismatches</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="used" ${state.used ? "checked" : ""}> Include used &amp; refurbished${usedHidden ? ` (${usedHidden})` : ""}</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="unv" ${state.unverified ? "checked" : ""}> Include unverified sellers${unvHidden ? ` (${unvHidden})` : ""}</label></div></div>`;
   if (stores.length > 1) h += `<div class="chips"><button class="chip ${state.store ? "" : "on"}" data-s="">All stores</button>${stores.map(s => `<button class="chip ${state.store === s ? "on" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
   h += `<article class="best">${thumb(best)}
           <div style="position:relative;z-index:1"><div class="tag">🏆 Best price</div><h3>${esc(best.title)}</h3><div class="meta">${metaBits(best).replace('class="store"','class="store" style="color:#fff"')}</div></div>
@@ -361,6 +369,7 @@ function render() {
   storeLinks(state.q);
   const odd = $("odd"); if (odd) odd.onchange = e => { state.hideOdd = e.target.checked; state.store = null; render(); };
   const used = $("used"); if (used) used.onchange = e => { state.used = e.target.checked; state.store = null; render(); };
+  const unv = $("unv"); if (unv) unv.onchange = e => { state.unverified = e.target.checked; state.store = null; render(); };
   R.querySelectorAll(".chip").forEach(c => c.onclick = () => { state.store = c.dataset.s || null; render(); });
 }
 function storeLinks(q) {
