@@ -44,6 +44,7 @@
   .yt-linkcell a{word-break:break-all}
   .yt-copy{appearance:none;border:1px solid var(--color-border-line);background:none;color:var(--color-fg-muted);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
   .yt-copy:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
+  .yt-card.yt-waiting{border-left:4px solid var(--c-top5)}
   .yt-count{color:var(--color-fg-muted);font-size:13px;margin:0 0 var(--cds-gap-sm)}
 
   .yt-page{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
@@ -178,6 +179,23 @@
   </div>
 
   <div class="yt-tab" id="tab-links" role="tabpanel" aria-labelledby="tabbtn-links" hidden>
+    <section id="waiting">
+      <h2 class="yt-h2">Waiting to be uploaded</h2>
+      <div class="yt-card yt-scroll yt-waiting">
+        <table class="yt-table">
+          <thead><tr>
+            <th>Channel</th>
+            <th>Day</th>
+            <th>Title for YouTube</th>
+            <th>Video file</th>
+            <th>GitHub folder</th>
+          </tr></thead>
+          <tbody data-draw="pending-rows"></tbody>
+        </table>
+      </div>
+      <p class="yt-note yt-muted">These videos are finished and stored in your private GitHub, but are not on YouTube yet. The links open only when you are signed in to GitHub.</p>
+    </section>
+
     <section id="links">
       <h2 class="yt-h2">Every uploaded video, newest first</h2>
       <div class="yt-filter" data-draw="link-filter" role="group" aria-label="Show one channel"></div>
@@ -495,6 +513,27 @@
     }));
   });
 
+  dash.draw('pending-rows', (body) => {
+    const g = dash.data('pending');
+    const note = (text) => { const tr = el('tr'), td = el('td', 'yt-muted', text); td.colSpan = 5; tr.append(td); body.replaceChildren(tr); };
+    if (g.status !== 'ok') { note(g.status === 'error' ? 'The waiting list could not be loaded.' : '—'); return; }
+    if (!g.data.length) { note('Nothing is waiting. Every finished video is on YouTube.'); return; }
+    body.replaceChildren(...g.data.map((r) => {
+      const tr = el('tr');
+      const chan = el('td'); chan.style.whiteSpace = 'nowrap';
+      const dot = el('span', 'yt-dot'); dot.style.background = colorOf(r.key); dot.style.marginRight = '6px';
+      chan.append(dot, document.createTextNode(r.channel));
+      const file = el('td');
+      if (r.download_url) {
+        file.append(link('Download MP4', r.download_url));
+        if (r.size_mb != null) file.append(el('span', 'yt-muted', ' (' + r.size_mb + ' MB)'));
+      } else file.textContent = '—';
+      const folder = el('td'); folder.append(link('Open folder', r.folder_url));
+      tr.append(chan, el('td', null, 'Day ' + r.day), el('td', 'yt-vtitle', r.title), file, folder);
+      return tr;
+    }));
+  });
+
   // ---- tabs ----
   function __showTab(name, push) {
     const tabs = ['overview', 'links'];
@@ -514,7 +553,7 @@
   fetch('data.json?t=' + Date.now(), {cache: 'no-store'})
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => {
-      ['summary', 'channels', 'videos', 'daily'].forEach((id) => { __store[id] = {status: 'ok', data: d[id] || []}; });
+      ['summary', 'channels', 'videos', 'daily', 'pending'].forEach((id) => { __store[id] = {status: 'ok', data: d[id] || []}; });
       __render();
     })
     .catch(() => { __state = 'error'; __render(); });
