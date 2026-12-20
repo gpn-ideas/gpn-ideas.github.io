@@ -539,7 +539,7 @@ function render() {
     storeLinks(state.q); return;
   }
   const cur = groups.find(g => g.key === state.variant);
-  const unRows = unstated.length ? `<details class="unstated"><summary>${unstated.length} more listing${unstated.length > 1 ? "s" : ""} not compared — the seller doesn't say which ${[...new Set((vdims.length ? vdims : Object.keys(attrs(state.q, true))).map(d => dimName[d]))].join(" / ") || "variant"} it is</summary><div class="list">` + unstated.map(i => `<article class="row"><div class="rank">–</div>${thumb(i)}
+  const unRows = unstated.length ? `<details class="unstated"><summary>${unstated.length} more listing${unstated.length > 1 ? "s" : ""} not compared — the seller doesn't say which ${[...new Set([...Object.keys(attrs(state.q, true)), ...vdims].filter(d => d !== "pack").map(d => dimName[d]))].join(" / ") || "variant"} it is</summary><div class="list">` + unstated.map(i => `<article class="row"><div class="rank">–</div>${thumb(i)}
           <div><h4>${esc(i.title)}</h4><div class="meta">${metaBits(i)}</div></div>
           <div class="p"><b>${inr(i.price)}</b></div>
           <a class="btn ghost" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer nofollow">View</a></article>`).join("") + `</div></details>` : "";
