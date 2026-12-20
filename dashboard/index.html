@@ -30,6 +30,21 @@
   @media (prefers-reduced-motion: reduce){.dash-skeleton{animation:none}}
   .yt-card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
   .yt-foot{margin-top:36px;color:var(--color-fg-muted);font-size:13px}
+  .yt-tabs{display:flex;gap:6px;border-bottom:1px solid var(--color-border-line);margin-top:-12px}
+  .yt-tabbtn{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;margin-bottom:-1px;font:inherit;font-weight:600;color:var(--color-fg-muted);cursor:pointer;border-radius:8px 8px 0 0}
+  .yt-tabbtn:hover{color:var(--color-fg)}
+  .yt-tabbtn:focus-visible{outline:2px solid var(--c-creative);outline-offset:2px}
+  .yt-tabbtn[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--c-top5)}
+  .yt-tab{display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+  .yt-tab[hidden]{display:none}
+  .yt-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--cds-gap-md)}
+  .yt-chip{appearance:none;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .yt-chip[aria-pressed="true"]{border-color:var(--color-fg);font-weight:600}
+  .yt-chip:focus-visible{outline:2px solid var(--c-creative);outline-offset:2px}
+  .yt-linkcell a{word-break:break-all}
+  .yt-copy{appearance:none;border:1px solid var(--color-border-line);background:none;color:var(--color-fg-muted);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+  .yt-copy:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
+  .yt-count{color:var(--color-fg-muted);font-size:13px;margin:0 0 var(--cds-gap-sm)}
 
   .yt-page{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
   .yt-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -88,6 +103,13 @@
     <p class="yt-lede" id="takeaway"><b data-draw="s-top-channel" class="dash-skeleton" data-source="summary" data-field="top_channel" data-row="0">—</b> leads with <b data-draw="s-top-channel-views" class="dash-skeleton" data-source="summary" data-field="top_channel_views" data-row="0">—</b> views. The most watched video is <q data-draw="s-top-video" class="dash-skeleton" data-source="summary" data-field="top_video" data-row="0">—</q> with <b data-draw="s-top-video-views" class="dash-skeleton" data-source="summary" data-field="top_video_views" data-row="0">—</b> views.</p>
     <p class="yt-muted">Numbers as of <span data-draw="s-updated" data-source="summary" data-field="updated" data-row="0">—</span>. They refresh three times a day.</p>
   </header>
+
+  <div class="yt-tabs" role="tablist" aria-label="Dashboard pages">
+    <button class="yt-tabbtn" role="tab" id="tabbtn-overview" data-tab="overview" aria-controls="tab-overview" aria-selected="true">Overview</button>
+    <button class="yt-tabbtn" role="tab" id="tabbtn-links" data-tab="links" aria-controls="tab-links" aria-selected="false">Video links</button>
+  </div>
+
+  <div class="yt-tab" id="tab-overview" role="tabpanel" aria-labelledby="tabbtn-overview">
 
   <section id="totals" class="yt-kpis" aria-label="Totals across all channels">
     <div class="yt-card" id="kpi-views" data-embeddable><span class="yt-kpi-label">Total views</span><b class="yt-kpi-num dash-skeleton" data-draw="s-views" data-source="summary" data-field="views" data-row="0">—</b><span class="yt-muted">All videos, all time</span></div>
@@ -153,6 +175,28 @@
     <p class="yt-est" id="estimate">If all three channels were already in the ad programme, today's pace of <b data-draw="s-pace" data-source="summary" data-field="views_per_day" data-row="0">—</b> views a day would earn roughly <b data-draw="s-est-low" data-source="summary" data-field="est_month_low_usd" data-row="0">—</b> to <b data-draw="s-est-high" data-source="summary" data-field="est_month_high_usd" data-row="0">—</b> a month.</p>
     <p class="yt-note yt-muted">That range is an assumption, not a YouTube figure: it uses US$0.01 to US$0.06 per 1,000 Shorts views. Shorts are paid from a shared pool, so the real rate varies by country and month.</p>
   </section>
+  </div>
+
+  <div class="yt-tab" id="tab-links" role="tabpanel" aria-labelledby="tabbtn-links" hidden>
+    <section id="links">
+      <h2 class="yt-h2">Every uploaded video, newest first</h2>
+      <div class="yt-filter" data-draw="link-filter" role="group" aria-label="Show one channel"></div>
+      <p class="yt-count" data-draw="link-count">—</p>
+      <div class="yt-card yt-scroll">
+        <table class="yt-table">
+          <thead><tr>
+            <th>Uploaded</th>
+            <th>Channel</th>
+            <th>Video</th>
+            <th>YouTube link</th>
+            <th></th>
+          </tr></thead>
+          <tbody data-draw="link-rows"></tbody>
+        </table>
+      </div>
+      <p class="yt-note yt-muted">Dates and times are shown in your device's time zone. Only public videos are listed.</p>
+    </section>
+  </div>
 </div>
 
   <p class="yt-foot">Guruprasad N · numbers from YouTube's own counters</p>
@@ -391,6 +435,80 @@
     box.replaceChildren(legend, svg.node(), tip);
   });
 
+</script>
+<script>
+  // ---- Video links tab ----
+  let __linkChannel = '';
+  const __when = (r) => new Date(r.published_at || (r.published + 'T00:00:00Z'));
+  dash.draw('link-filter', (box) => {
+    const g = dash.data('videos');
+    if (g.status !== 'ok') { box.replaceChildren(); return; }
+    const seen = new Map();
+    g.data.forEach((r) => { if (!seen.has(r.key)) seen.set(r.key, r.channel); });
+    const keys = ORDER.filter((k) => seen.has(k)).concat([...seen.keys()].filter((k) => !ORDER.includes(k)));
+    const chips = [['', 'All channels']].concat(keys.map((k) => [k, seen.get(k)])).map(([k, label]) => {
+      const b = el('button', 'yt-chip');
+      b.type = 'button';
+      if (k) { const dot = el('span', 'yt-dot'); dot.style.background = colorOf(k); b.append(dot); }
+      b.append(document.createTextNode(label));
+      b.setAttribute('aria-pressed', String(__linkChannel === k));
+      b.addEventListener('click', () => { __linkChannel = k; __render(); });
+      return b;
+    });
+    box.replaceChildren(...chips);
+  });
+  dash.draw('link-count', (p) => {
+    const g = dash.data('videos');
+    if (g.status !== 'ok') { p.textContent = g.status === 'error' ? 'The video list could not be loaded.' : '—'; return; }
+    const n = g.data.filter((r) => !__linkChannel || r.key === __linkChannel).length;
+    p.textContent = n + (n === 1 ? ' video' : ' videos');
+  });
+  dash.draw('link-rows', (body) => {
+    const g = dash.data('videos');
+    if (g.status !== 'ok') {
+      const tr = el('tr'), td = el('td', 'yt-muted', g.status === 'error' ? 'The video list could not be loaded.' : '—');
+      td.colSpan = 5; tr.append(td); body.replaceChildren(tr); return;
+    }
+    const rows = g.data.filter((r) => !__linkChannel || r.key === __linkChannel).sort((a, b) => __when(b) - __when(a));
+    body.replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      const d = __when(r);
+      const when = el('td'); when.style.whiteSpace = 'nowrap';
+      when.append(document.createTextNode(d3.timeFormat('%-d %b %Y')(d)));
+      if (r.published_at) { when.append(document.createElement('br'), el('span', 'yt-muted', d3.timeFormat('%-I:%M %p')(d))); }
+      const chan = el('td'); chan.style.whiteSpace = 'nowrap';
+      const dot = el('span', 'yt-dot'); dot.style.background = colorOf(r.key); dot.style.marginRight = '6px';
+      chan.append(dot, document.createTextNode(r.channel));
+      const title = el('td', 'yt-vtitle', r.title);
+      const linkCell = el('td', 'yt-linkcell'); linkCell.append(link(r.url, r.url));
+      const copyCell = el('td');
+      const btn = el('button', 'yt-copy', 'Copy'); btn.type = 'button';
+      btn.setAttribute('aria-label', 'Copy the link to ' + r.title);
+      btn.addEventListener('click', () => {
+        const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.url).then(done, () => { btn.textContent = 'Press Ctrl+C'; });
+        else btn.textContent = 'Not supported';
+      });
+      copyCell.append(btn);
+      tr.append(when, chan, title, linkCell, copyCell);
+      return tr;
+    }));
+  });
+
+  // ---- tabs ----
+  function __showTab(name, push) {
+    const tabs = ['overview', 'links'];
+    if (!tabs.includes(name)) name = 'overview';
+    tabs.forEach((t) => {
+      document.getElementById('tab-' + t).hidden = t !== name;
+      document.getElementById('tabbtn-' + t).setAttribute('aria-selected', String(t === name));
+    });
+    if (push) history.replaceState(null, '', name === 'overview' ? location.pathname : '#' + name);
+    __render();
+  }
+  document.querySelectorAll('.yt-tabbtn').forEach((b) => b.addEventListener('click', () => __showTab(b.getAttribute('data-tab'), true)));
+  window.addEventListener('hashchange', () => __showTab(location.hash.slice(1), false));
+  if (location.hash.slice(1) === 'links') __showTab('links', false);
 </script>
 <script>
   fetch('data.json?t=' + Date.now(), {cache: 'no-store'})
