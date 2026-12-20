@@ -45,6 +45,17 @@
   .yt-copy{appearance:none;border:1px solid var(--color-border-line);background:none;color:var(--color-fg-muted);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
   .yt-copy:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
   .yt-card.yt-waiting{border-left:4px solid var(--c-top5)}
+  .yt-refresh{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+  .yt-refbtn{appearance:none;border:1px solid var(--color-fg);background:var(--color-fg);color:var(--color-bg);border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .yt-refbtn[disabled]{opacity:.55;cursor:progress}
+  .yt-refbtn:focus-visible,.yt-linkbtn:focus-visible{outline:2px solid var(--c-creative);outline-offset:2px}
+  .yt-linkbtn{appearance:none;border:0;background:none;color:var(--color-fg-muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+  .yt-setup{border:1px solid var(--color-border-line);background:var(--color-panel);border-radius:12px;padding:14px 16px;margin-top:10px;max-width:660px;font-size:14px}
+  .yt-setup[hidden]{display:none}
+  .yt-setup ol{margin:8px 0 10px;padding-left:20px}
+  .yt-setup li{margin:3px 0}
+  .yt-setup input{font:inherit;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);width:280px;max-width:100%}
+  .yt-setup .yt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .yt-count{color:var(--color-fg-muted);font-size:13px;margin:0 0 var(--cds-gap-sm)}
 
   .yt-page{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
@@ -102,7 +113,28 @@
   <header id="top">
     <h1 class="yt-title">YouTube channels</h1>
     <p class="yt-lede" id="takeaway"><b data-draw="s-top-channel" class="dash-skeleton" data-source="summary" data-field="top_channel" data-row="0">—</b> leads with <b data-draw="s-top-channel-views" class="dash-skeleton" data-source="summary" data-field="top_channel_views" data-row="0">—</b> views. The most watched video is <q data-draw="s-top-video" class="dash-skeleton" data-source="summary" data-field="top_video" data-row="0">—</q> with <b data-draw="s-top-video-views" class="dash-skeleton" data-source="summary" data-field="top_video_views" data-row="0">—</b> views.</p>
-    <p class="yt-muted">Numbers as of <span data-draw="s-updated" data-source="summary" data-field="updated" data-row="0">—</span>. They refresh three times a day.</p>
+    <p class="yt-muted">Numbers as of <span data-draw="s-updated" data-source="summary" data-field="updated" data-row="0">—</span>. They refresh every hour.</p>
+    <div class="yt-refresh">
+      <button type="button" class="yt-refbtn" id="yt-refresh">Refresh now</button>
+      <span class="yt-muted" id="yt-refresh-status" role="status" aria-live="polite"></span>
+      <button type="button" class="yt-linkbtn" id="yt-setup-open" aria-expanded="false" aria-controls="yt-setup">Set up</button>
+    </div>
+    <div class="yt-setup" id="yt-setup" hidden>
+      <b>Set up the Refresh button (one time, on this device)</b>
+      <p class="yt-muted" style="margin:6px 0 0">Without a key the button only re-reads the last saved numbers. With a key it asks YouTube for new counts, which takes about a minute.</p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: new fine-grained token</a> while signed in as gpn-ideas.</li>
+        <li>Repository access: <b>Only select repositories</b>, then <b>youtube-videos</b>.</li>
+        <li>Permissions: <b>Actions</b> set to <b>Read and write</b>. Nothing else.</li>
+        <li>Generate it, paste it below and press Save.</li>
+      </ol>
+      <div class="yt-row">
+        <input type="password" id="yt-setup-key" autocomplete="off" spellcheck="false" aria-label="GitHub key for the Refresh button" placeholder="Paste the key here">
+        <button type="button" class="yt-copy" id="yt-setup-save">Save</button>
+        <button type="button" class="yt-copy" id="yt-setup-remove">Remove saved key</button>
+      </div>
+      <p class="yt-muted" style="margin:8px 0 0">The key is kept only in this browser. It is never written into this page or sent anywhere except GitHub.</p>
+    </div>
   </header>
 
   <div class="yt-tabs" role="tablist" aria-label="Dashboard pages">
@@ -116,7 +148,7 @@
     <div class="yt-card" id="kpi-views" data-embeddable><span class="yt-kpi-label">Total views</span><b class="yt-kpi-num dash-skeleton" data-draw="s-views" data-source="summary" data-field="views" data-row="0">—</b><span class="yt-muted">All videos, all time</span></div>
     <div class="yt-card" id="kpi-likes"><span class="yt-kpi-label">Likes</span><b class="yt-kpi-num dash-skeleton" data-draw="s-likes" data-source="summary" data-field="likes" data-row="0">—</b><span class="yt-muted">All videos, all time</span></div>
     <div class="yt-card" id="kpi-comments"><span class="yt-kpi-label">Comments</span><b class="yt-kpi-num dash-skeleton" data-draw="s-comments" data-source="summary" data-field="comments" data-row="0">—</b><span class="yt-muted">Includes your own pinned comments and replies</span></div>
-    <div class="yt-card" id="kpi-subs"><span class="yt-kpi-label">Subscribers</span><b class="yt-kpi-num dash-skeleton" data-draw="s-subs" data-source="summary" data-field="subscribers" data-row="0">—</b><span class="yt-muted">Three channels added up</span></div>
+    <div class="yt-card" id="kpi-subs"><span class="yt-kpi-label">Subscribers</span><b class="yt-kpi-num dash-skeleton" data-draw="s-subs" data-source="summary" data-field="subscribers" data-row="0">—</b><span class="yt-muted">All channels added up</span></div>
   </section>
 
   <section id="channels">
@@ -173,7 +205,7 @@
       </table>
     </div>
     <p class="yt-note yt-muted">"Views a day now" is the average pace so far. With only a few days of numbers it swings a lot, so read the day counts as rough.</p>
-    <p class="yt-est" id="estimate">If all three channels were already in the ad programme, today's pace of <b data-draw="s-pace" data-source="summary" data-field="views_per_day" data-row="0">—</b> views a day would earn roughly <b data-draw="s-est-low" data-source="summary" data-field="est_month_low_usd" data-row="0">—</b> to <b data-draw="s-est-high" data-source="summary" data-field="est_month_high_usd" data-row="0">—</b> a month.</p>
+    <p class="yt-est" id="estimate">If all the channels were already in the ad programme, today's pace of <b data-draw="s-pace" data-source="summary" data-field="views_per_day" data-row="0">—</b> views a day would earn roughly <b data-draw="s-est-low" data-source="summary" data-field="est_month_low_usd" data-row="0">—</b> to <b data-draw="s-est-high" data-source="summary" data-field="est_month_high_usd" data-row="0">—</b> a month.</p>
     <p class="yt-note yt-muted">That range is an assumption, not a YouTube figure: it uses US$0.01 to US$0.06 per 1,000 Shorts views. Shorts are paid from a shared pool, so the real rate varies by country and month.</p>
   </section>
   </div>
@@ -550,13 +582,89 @@
   if (location.hash.slice(1) === 'links') __showTab('links', false);
 </script>
 <script>
-  fetch('data.json?t=' + Date.now(), {cache: 'no-store'})
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => {
-      ['summary', 'channels', 'videos', 'daily', 'pending'].forEach((id) => { __store[id] = {status: 'ok', data: d[id] || []}; });
-      __render();
-    })
-    .catch(() => { __state = 'error'; __render(); });
+  // loads the published numbers and redraws; returns the "updated" stamp of what it loaded
+  let __stamp = null;
+  function __load() {
+    return fetch('data.json?t=' + Date.now(), {cache: 'no-store'})
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => {
+        ['summary', 'channels', 'videos', 'daily', 'pending'].forEach((id) => { __store[id] = {status: 'ok', data: d[id] || []}; });
+        __stamp = d.updated || null;
+        __render();
+        return __stamp;
+      });
+  }
+  __load().catch(() => { __state = 'error'; __render(); });
+
+  // "Refresh now": with a saved GitHub key it starts the stats job, waits for it, then loads the new numbers
+  (function () {
+    const REPO = 'gpn-ideas/youtube-videos', WF = 'youtube.yml', KEY = 'ytdash.refresh.key';
+    const API = 'https://api.github.com/repos/' + REPO + '/actions/workflows/' + WF;
+    const STEP = window.__ytPollMs || 5000;
+    const btn = document.getElementById('yt-refresh'), status = document.getElementById('yt-refresh-status');
+    const openBtn = document.getElementById('yt-setup-open'), panel = document.getElementById('yt-setup');
+    const input = document.getElementById('yt-setup-key');
+    const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+    const setKey = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); return true; } catch (e) { return false; } };
+    const say = (t) => { status.textContent = t; };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const label = () => { openBtn.textContent = getKey() ? 'Key saved (change)' : 'Set up'; };
+    const gh = (url, opt) => fetch(url, Object.assign({headers: {
+      'Authorization': 'Bearer ' + getKey(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}}, opt || {}));
+    const newestRun = () => gh(API + '/runs?per_page=1&t=' + Date.now()).then((r) => {
+      if (!r.ok) { const e = new Error('github'); e.code = r.status; throw e; }
+      return r.json(); }).then((j) => (j.workflow_runs && j.workflow_runs[0]) || null);
+    label();
+
+    openBtn.addEventListener('click', () => {
+      panel.hidden = !panel.hidden; openBtn.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) input.focus();
+    });
+    document.getElementById('yt-setup-save').addEventListener('click', () => {
+      const v = input.value.trim(); if (!v) { say('Paste the key first.'); return; }
+      input.value = '';
+      if (!setKey(v)) { say('This browser would not save the key.'); return; }
+      panel.hidden = true; openBtn.setAttribute('aria-expanded', 'false'); label(); say('Key saved. Press Refresh now to try it.');
+    });
+    document.getElementById('yt-setup-remove').addEventListener('click', () => { setKey(''); input.value = ''; label(); say('Saved key removed.'); });
+
+    async function refresh() {
+      const before = __stamp;
+      if (!getKey()) {
+        await __load();
+        say('Showing the last saved numbers. To fetch new counts from YouTube with this button, set it up once.');
+        return;
+      }
+      say('Asking YouTube for new numbers. This takes about a minute…');
+      const last = await newestRun();
+      const lastId = last ? last.id : 0;
+      const r = await gh(API + '/dispatches', {method: 'POST', body: JSON.stringify({ref: 'main', inputs: {job: 'stats'}})});
+      if (!r.ok) { const e = new Error('github'); e.code = r.status; throw e; }
+      let run = null;
+      for (let i = 0; i < 48; i++) {                       // up to about 4 minutes
+        await wait(STEP);
+        const n = await newestRun();
+        if (n && n.id > lastId) { run = n; if (n.status === 'completed') break; }
+      }
+      if (!run || run.status !== 'completed') { say('GitHub is taking longer than usual. The numbers will update by themselves; reload in a few minutes.'); return; }
+      if (run.conclusion !== 'success') { say('The refresh job failed on GitHub. The numbers shown are the last saved ones.'); return; }
+      say('Got the new numbers. Updating this page…');
+      for (let i = 0; i < 36; i++) {                       // the page copy follows within a minute or two
+        const now = await __load().catch(() => before);
+        if (now && now !== before) { say('Updated just now.'); return; }
+        await wait(STEP);
+      }
+      say('The new numbers are saved but this page has not picked them up yet. Reload in a minute.');
+    }
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      refresh().catch((e) => {
+        if (e && (e.code === 401 || e.code === 403 || e.code === 404)) say('GitHub refused the saved key. It may have expired or lack the Actions permission. Open "Key saved (change)" and save a new one.');
+        else say('Could not refresh just now. Check the connection and try again.');
+      }).then(() => { btn.disabled = false; });
+    });
+  })();
   let __t; window.addEventListener('resize', () => { clearTimeout(__t); __t = setTimeout(__render, 150); });
 </script>
 </body>
