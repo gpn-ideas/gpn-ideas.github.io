@@ -370,10 +370,13 @@ function visibleItems() {
     const VARIANTS = ["pro","plus","max","ultra","mini","lite","fe"];
     const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit"];
     const before = it.length;
+    const first = state.q.toLowerCase().split(/\s+/)[0] || "", rest = words.filter(w => w !== first);
+    const brandLike = /^[a-z]{2,}$/.test(first), modelish = rest.some(w => /^[a-z]+\d+[a-z]*$/.test(w) || /^\d{3,}$/.test(w));
     it = it.filter(i => {
       const t = i.title.toLowerCase();
       const tight = t.replace(/\s+/g, ""), tw = t.split(/[^a-z0-9]+/);
       const hit = words.filter(w => t.includes(w) || tight.includes(w)).length;
+      if (brandLike && !(first.length > 3 ? (t.includes(first) || tight.includes(first)) : tw.includes(first)) && !(modelish && rest.every(w => t.includes(w) || tight.includes(w)))) return false;
       if (VARIANTS.some(v => tw.includes(v) && !words.includes(v))) return false;
       if (ACC.some(v => tw.includes(v) && !words.includes(v))) return false;
       if (words.some(w => /\d/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
