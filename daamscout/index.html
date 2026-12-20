@@ -87,6 +87,16 @@ body.has-results .tries,body.has-results .hint{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.vchips .lbl{font-size:13px;font-weight:600;color:var(--ink2);margin-right:2px}
+.vchip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--ink);text-align:left;line-height:1.25}
+.vchip small{display:block;font-weight:500;font-size:12px;color:var(--ink2)}
+.vchip.on{border-color:var(--brand);background:var(--brand-soft)}
+.vnote{font-size:13px;color:var(--ink2);margin:-4px 0 16px}
+details.unstated{margin-top:18px}
+details.unstated summary{cursor:pointer;font-size:14px;color:var(--ink2);font-weight:600;padding:8px 0}
+details.unstated .row{opacity:.82}
+.src-direct{font-size:11px;font-weight:700;color:var(--brand);border:1px solid var(--brand);border-radius:6px;padding:0 5px}
 
 .best{position:relative;display:grid;grid-template-columns:150px 1fr auto;gap:22px;align-items:center;background:linear-gradient(135deg,#0d1b2a,#12324a);color:#fff;border-radius:24px;padding:26px;box-shadow:0 24px 48px -24px rgba(13,27,42,.6);margin-bottom:18px;overflow:hidden}
 .best::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,169,0,.28),transparent 65%)}
@@ -174,6 +184,8 @@ dialog .x{float:right;border:0;background:none;font-size:24px;color:var(--ink3);
 [data-theme="dark"]{--ink:#e8edf3;--ink2:#a9b4c3;--ink3:#7d8898;--bg:#0b131c;--card:#131e2a;--line:#233141;--brand:#35c491;--brand-d:#8be6c0;--brand-soft:#11362b;--warn:#f0b354;--warn-soft:#3a2c0d;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.6)}
 [data-theme="dark"] header{background:rgba(11,19,28,.86)}
 [data-theme="dark"] .logo-mark,[data-theme="dark"] .go,[data-theme="dark"] .chip.on{background:#35c491;color:#06241a;border-color:#35c491}
+[data-theme="dark"] .vchip.on{border-color:#35c491;background:rgba(53,196,145,.14)}
+[data-theme="dark"] .src-direct{color:#35c491;border-color:#35c491}
 [data-theme="dark"] .go:hover{background:#4ad3a1}
 [data-theme="dark"] .icon-btn,[data-theme="dark"] .btn.ghost,[data-theme="dark"] .photo-chip,[data-theme="dark"] .stores a,[data-theme="dark"] .tries button{background:#1c2a39;color:var(--ink)}
 [data-theme="dark"] .icon-btn:hover,[data-theme="dark"] .btn.ghost:hover{background:#26384b}
@@ -229,7 +241,7 @@ dialog .x{float:right;border:0;background:none;font-size:24px;color:var(--ink3);
 
 <footer><div class="wrap">DaamScout compares publicly listed prices. Prices, stock and delivery charges can change — always confirm on the store's page before buying.<div style="margin-top:12px"><a data-dlg="dAbout">About</a><a data-dlg="dHow">How it works</a><a data-dlg="dPrivacy">Privacy</a></div></div></footer>
 <dialog id="dAbout"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>About DaamScout</h2><p>DaamScout is a free price-comparison tool for shoppers in India. Search for any product by name or photo and it lists the lowest price it can find at each store, cheapest first.</p><p>It is independent: stores do not pay to be listed, and results are ordered only by price.</p><p>DaamScout does not sell anything. You always buy from the store, on the store's own site.</p></div></dialog>
-<dialog id="dHow"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>How it works</h2><ul><li><b>You search.</b> Type a product or attach a photo. A photo is turned into a product name that you can edit.</li><li><b>We collect offers.</b> Prices come from Google Shopping India and Amazon India listings at the time of your search.</li><li><b>We clean the list.</b> Accessories, wrong models, used items, import sellers and unusual prices are hidden. Only retailers on our verified list are shown unless you choose to include others.</li><li><b>Lowest price first.</b> One offer per store, cheapest on top.</li></ul><p>Prices can be up to 6 hours old and may not include delivery charges or bank offers, so confirm on the store's page before buying.</p></div></dialog>
+<dialog id="dHow"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>How it works</h2><ul><li><b>You search.</b> Type a product or attach a photo. A photo is turned into a product name that you can edit.</li><li><b>We collect offers.</b> Flipkart, Myntra, Poorvika and Snapdeal prices are read from each store's own search results. Amazon India and other stores come from Amazon and Google Shopping India listings.</li><li><b>We compare like with like.</b> Storage, screen size, capacity and pack size are read from each listing, and only the same variant is compared. Listings that don't say which variant they are are shown separately and never picked as the best price.</li><li><b>We clean the list.</b> Accessories, wrong models, used items, import sellers, out-of-stock items and unusual prices are hidden. Only retailers on our verified list are shown unless you choose to include others.</li><li><b>Lowest price first.</b> One offer per store, cheapest on top.</li></ul><p>Prices are the store's listed price. They can be up to 6 hours old and don't include bank, card or exchange offers or delivery charges, so confirm on the store's page before buying.</p></div></dialog>
 <dialog id="dPrivacy"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>Privacy</h2><ul><li>No account, no sign-up and no advertising trackers.</li><li>Your search words are sent to our server and to the price-data services it uses, only to fetch results.</li><li>A photo you attach is sent to our server only to recognise the product. We do not store it.</li><li>Your recent searches and light/dark choice are kept only in your own browser. Use “Clear” to remove them.</li><li>Fonts and store icons load from Google, which receives a normal page request from your browser.</li></ul></div></dialog>
 
 <script>
@@ -244,6 +256,8 @@ const STORES = [
   ["Flipkart", q=>`https://www.flipkart.com/search?q=${q}`],
   ["Croma", q=>`https://www.croma.com/searchB?q=${q}%3Arelevance`],
   ["Reliance Digital", q=>`https://www.reliancedigital.in/search?q=${q}`],
+  ["Vijay Sales", q=>`https://www.vijaysales.com/search-listing?q=${q}`],
+  ["Poorvika", q=>`https://www.poorvika.com/s?q=${q}`],
   ["Tata CLiQ", q=>`https://www.tatacliq.com/search/?searchCategory=all&text=${q}`],
   ["JioMart", q=>`https://www.jiomart.com/search/${q}`],
   ["Meesho", q=>`https://www.meesho.com/search?q=${q}`],
@@ -256,7 +270,7 @@ const TRIES = ["iPhone 16 128GB","Prestige induction cooktop","Nike running shoe
 
 const TRUSTED = new Set("amazon amazonin flipkart shopsy shopsybyflipkart croma cromaretail reliancedigital vijaysales tatacliq tatacliqluxury jiomart myntra ajio nykaa nykaafashion meesho snapdeal samsung samsungindia samsungshop apple appleindia iplanet aptronix imagine imagineonline unicorn unicornstore maplestore sangeetha sangeethamobiles poorvika poorvikamobiles bajajelectronics zepto blinkit bigbasket swiggyinstamart instamart pepperfry firstcry decathlon boat boatlifestyle oneplus oneplusindia mi miindia xiaomi xiaomiindia realme oppo vivo motorola lenskart pharmeasy tata1mg 1mg netmeds apollopharmacy purplle tira tirabeauty ikea urbanladder dmart dmartready hp hpindia dell dellindia lenovo lenovoindia asus lg lgindia sony sonycenter sonyindia philips ttkprestige ttkprestigelimited milton nike adidas puma bata titan fastrack fabindia westside shoppersstop lifestylestores pantaloons maxfashion hm zara uniqlo healthkart crossword bookswagon cashify hamleys woodland mamaearth wakefit hometown nilkamal havells bajajmall luluhypermarket naturesbasket moglix industrybuying".split(" "));
 const isTrusted = s => TRUSTED.has(String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
-const DOMAINS = {amazon:"amazon.in",flipkart:"flipkart.com",shopsybyflipkart:"shopsy.in",croma:"croma.com",reliancedigital:"reliancedigital.in",vijaysales:"vijaysales.com",tatacliq:"tatacliq.com",jiomart:"jiomart.com",myntra:"myntra.com",ajio:"ajio.com",nykaa:"nykaa.com",meesho:"meesho.com",snapdeal:"snapdeal.com",samsung:"samsung.com",apple:"apple.com",bigbasket:"bigbasket.com",blinkit:"blinkit.com",pepperfry:"pepperfry.com",firstcry:"firstcry.com",decathlon:"decathlon.in",lenskart:"lenskart.com",ikea:"ikea.com"};
+const DOMAINS = {amazon:"amazon.in",flipkart:"flipkart.com",shopsybyflipkart:"shopsy.in",croma:"croma.com",reliancedigital:"reliancedigital.in",vijaysales:"vijaysales.com",tatacliq:"tatacliq.com",jiomart:"jiomart.com",myntra:"myntra.com",ajio:"ajio.com",nykaa:"nykaa.com",meesho:"meesho.com",snapdeal:"snapdeal.com",samsung:"samsung.com",apple:"apple.com",bigbasket:"bigbasket.com",blinkit:"blinkit.com",pepperfry:"pepperfry.com",firstcry:"firstcry.com",decathlon:"decathlon.in",lenskart:"lenskart.com",ikea:"ikea.com",poorvika:"poorvika.com",poorvikamobiles:"poorvika.com",sangeethamobiles:"sangeethamobiles.com"};
 const fav = s => { const d = DOMAINS[String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "")]; return d ? `<img class="fav" src="https://www.google.com/s2/favicons?sz=64&domain=${d}" alt="" loading="lazy">` : ""; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -264,7 +278,7 @@ const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
 const imgUrl = u => /^data:image\/(webp|jpeg|png|gif);base64,[A-Za-z0-9+\/=]+$/.test(u || "") ? u : safeUrl(u);
 
-const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, runId:0, pending:0, auto:false, store:null, photo:null };
+const state = { q:"", items:[], demo:false, hideOdd:true, used:false, unverified:false, runId:0, pending:0, auto:false, store:null, photo:null, variant:null };
 
 /* ---------- mode indicator ---------- */
 if (!API_BASE) { $("modeDot").classList.add("demo"); $("modeText").textContent = "Demo mode · sample prices"; }
@@ -338,12 +352,12 @@ async function run() {
         loading("Scanning stores…");
       }
     }
-    state.q = q; state.store = null; state.unverified = false;
-    if (!API_BASE) { await new Promise(r => setTimeout(r, 650)); state.items = demoData(q); state.demo = true; }
+    state.q = q; state.store = null; state.unverified = false; state.variant = null;
+    if (!API_BASE) { await new Promise(r => setTimeout(r, 650)); state.items = demoData(q).map(i => (i.a = attrs(i.title), i)); state.demo = true; }
     else {
-      const id = ++state.runId; state.items = []; state.demo = false; state.pending = 2; state.auto = false;
+      const id = ++state.runId; state.items = []; state.demo = false; state.pending = 3; state.auto = false;
       let ok = 0, lastErr = null;
-      await Promise.all(["shop", "amazon"].map(async part => {
+      await Promise.all(["stores", "shop", "amazon"].map(async part => {
         try {
           const r = await fetch(API_BASE + "/search?part=" + part + "&q=" + encodeURIComponent(q));
           const d = await r.json();
@@ -351,7 +365,7 @@ async function run() {
           if (id !== state.runId) return;
           const key = i => i.store + "|" + i.price + "|" + i.title.slice(0, 40);
           const seen = new Set(state.items.map(key));
-          for (const i of d.items || []) if (!seen.has(key(i))) { seen.add(key(i)); state.items.push(i); }
+          for (const i of d.items || []) if (!seen.has(key(i))) { seen.add(key(i)); i.a = attrs(i.title); state.items.push(i); }
           ok++;
         } catch (e) { lastErr = e; }
         if (id !== state.runId) return;
@@ -376,38 +390,124 @@ function banner(msg, err) {
   $("results").insertAdjacentHTML("afterbegin", `<div class="banner ${err ? "err" : ""}"><span>${err ? "⚠️" : "ℹ️"}</span><div>${esc(msg)}</div></div>`);
 }
 
+/* ---------- variants: read storage, screen size, capacity, weight and pack size from a title ---------- */
+function attrs(text, isQuery) {
+  const t = " " + String(text || "").toLowerCase().replace(/(\d),(\d)/g, "$1$2").replace(/[()\[\]]/g, " ") + " ";
+  const a = {};
+  const pair = t.match(/(?<![\d.])(\d{1,2})\s?gb\s?(?:ram)?\s?[-+\/|,&]\s?(\d{2,4}|[124])\s?(gb|tb)\b/);
+  if (pair) { a.ram = +pair[1]; a.sto = pair[3] === "tb" ? +pair[2] * 1024 : +pair[2]; }
+  const ramM = t.match(/(?<![\d.])(\d{1,2})\s?gb\s?(?:of\s)?(?:lpddr\w*\s|ddr\w*\s)?ram\b|\bram\s?:?\s?(\d{1,2})\s?gb/);
+  if (ramM) a.ram = +(ramM[1] || ramM[2]);
+  if (!a.sto) {
+    const caps = [...t.matchAll(/(?<![\d.])(\d{1,4})\s?(gb|tb)\b(?!\s?(?:of\s)?(?:lpddr\w*\s|ddr\w*\s)?ram)/g)]
+      .map(m => m[2] === "tb" ? +m[1] * 1024 : +m[1]);
+    const big = caps.filter(v => v >= 32 && v !== a.ram);
+    if (big.length) a.sto = Math.max(...big);
+    else if (isQuery && !a.ram && caps.length) a.ram = caps[0];
+  }
+  const inch = t.match(/(?<![\d.])(\d{2,3}(?:\.\d{1,2})?)\s?(?:inches|inch|in\b|"|”|-inch)/);
+  const cm = t.match(/(?<![\d.])(\d{2,3}(?:\.\d{1,2})?)\s?cm\b/);
+  if (inch && +inch[1] >= 10) a.size = Math.round(+inch[1] * 10) / 10;
+  else if (cm && +cm[1] >= 50) a.size = Math.round(+cm[1] / 2.54);
+  const lit = t.match(/(?<![\d.])(\d+(?:\.\d+)?)\s?(?:l|ltr|ltrs|litre|litres|liter|liters)\b/);
+  const ml = t.match(/(?<![\d.])(\d{2,5})\s?ml\b/);
+  if (lit && +lit[1] > 0) a.vol = Math.round(+lit[1] * 1000); else if (ml) a.vol = +ml[1];
+  const kg = t.match(/(?<![\d.])(\d+(?:\.\d+)?)\s?kgs?\b/), gm = t.match(/(?<![\w.])(\d{2,4})\s?(?:g|gm|gms|grams?)\b/);
+  if (kg) a.wt = Math.round(+kg[1] * 1000); else if (gm) a.wt = +gm[1];
+  const pk = t.match(/\b(?:pack|set|combo|box)\s?of\s?(\d{1,3})\b|(?<![\d.])(\d{1,3})\s?(?:pcs|pieces|pc|nos)\b|\b(\d{1,2})\s?-?\s?pack\b/);
+  if (pk) a.pack = +(pk[1] || pk[2] || pk[3]);
+  return a;
+}
+const DIMS = ["sto", "size", "vol", "wt", "pack"];
+const dimLabel = (d, v) => d === "sto" ? (v >= 1024 ? (v / 1024) + " TB" : v + " GB")
+  : d === "size" ? v + " inch" : d === "vol" ? (v >= 1000 ? (v / 1000) + " L" : v + " ml")
+  : d === "wt" ? (v >= 1000 ? (v / 1000) + " kg" : v + " g") : d === "ram" ? v + " GB RAM" : (v === 1 ? "Single" : "Pack of " + v);
+const dimName = { sto: "storage", size: "screen size", vol: "capacity", wt: "weight", pack: "pack size", ram: "RAM" };
+const sameVal = (d, x, y) => d === "size" ? Math.abs(x - y) <= 1 : x === y;
+
 /* ---------- filtering: keep accessories / mismatches from winning ---------- */
 function median(a) { const s = [...a].sort((x,y) => x-y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
 function visibleItems() {
   let it = state.items.filter(i => i.price > 0);
   let hidden = 0, usedHidden = 0, unvHidden = 0;
+  // a store read directly beats Google's copy of the same store
+  const directStores = new Set(it.filter(i => i.direct).map(i => i.store));
+  it = it.filter(i => i.direct || !directStores.has(i.store));
   if (!state.used) { const n = it.length; it = it.filter(i => !i.condition); usedHidden = n - it.length; }
   if (!state.unverified) { const n = it.length; it = it.filter(i => isTrusted(i.store)); unvHidden = n - it.length; }
+  let unstated = [], groups = [], vdims = [];
   if (state.hideOdd && it.length) {
     const words = state.q.toLowerCase().split(/\s+/).filter(w => w.length > 2 || /\d/.test(w));
+    const STOP = ["best","for","with","and","the","new","latest","buy","online","price","cheap","cheapest","top","good","under","below","india","original","genuine","offer","deal","deals","lowest"];
+    const qWords = state.q.toLowerCase().replace(/(?<![\d.])\d+(?:\.\d+)?\s?(?:gb|tb|inches|inch|in|cm|l|ltr|ltrs|litres?|liters?|ml|kgs?|g|gm|gms|grams?)\b/g, " ").split(/\s+/).filter(w => (w.length > 2 || /\d/.test(w)) && !STOP.includes(w));
     const VARIANTS = ["pro","plus","max","ultra","mini","lite","fe"];
-    const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit"];
+    const ACC = ["case","cover","tempered","protector","skin","pouch","sticker","armor","magsafe","magfit","lid","spare","replacement"];
     const before = it.length;
-    const first = state.q.toLowerCase().split(/\s+/)[0] || "", rest = words.filter(w => w !== first);
+    const first = state.q.toLowerCase().split(/\s+/)[0] || "", rest = qWords.filter(w => w !== first);
     const brandLike = /^[a-z]{2,}$/.test(first), modelish = rest.some(w => /^[a-z]+\d+[a-z]*$/.test(w) || /^\d{3,}$/.test(w));
+    const qa = attrs(state.q, true);
+    const models = qWords.filter(w => /\d/.test(w) && !/^\d$/.test(w));
+    const isTv = /\b(tv|television)\b/.test(state.q.toLowerCase());
     it = it.filter(i => {
       const t = i.title.toLowerCase();
-      const tight = t.replace(/\s+/g, ""), tw = t.split(/[^a-z0-9]+/);
-      const hit = words.filter(w => t.includes(w) || tight.includes(w)).length;
-      if (brandLike && !(first.length > 3 ? (t.includes(first) || tight.includes(first)) : tw.includes(first)) && !(modelish && rest.every(w => t.includes(w) || tight.includes(w)))) return false;
-      if (VARIANTS.some(v => tw.includes(v) && !words.includes(v))) return false;
+      const tight = t.replace(/\s+/g, ""), tw = t.split(/[^a-z0-9]+/).filter(Boolean);
+      // "iPhone 16 Plus" is a different phone from "iPhone 16", but "Ultra HD" on a TV is not a variant
+      const variantAfterModel = tw.some((w, n) => models.includes(w) && tw.slice(n + 1, n + 3).some(v => VARIANTS.includes(v) && !words.includes(v)));
+      const need = brandLike && rest.length ? rest : qWords;
+      const hit = need.filter(w => t.includes(w) || tight.includes(w)).length;
+      // brand must be in the title; only Amazon titles often leave it out, so there an exact model match is enough
+      if (brandLike && !STOP.includes(first) && !(first.length > 3 ? (t.includes(first) || tight.includes(first)) : tw.includes(first)) && !(i.store === "Amazon" && modelish && rest.every(w => t.includes(w) || tight.includes(w)))) return false;
+      if (isTv && tw.includes("monitor")) return false;
+      if (variantAfterModel) return false;
       if (ACC.some(v => tw.includes(v) && !words.includes(v))) return false;
-      if (words.some(w => /\d/.test(w) && !/^\d$/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
-      return !words.length || hit / words.length >= 0.5;
+      if (qWords.some(w => /\d/.test(w) && !/^\d$/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
+      for (const d of Object.keys(qa)) if (i.a[d] != null && !sameVal(d, i.a[d], qa[d])) return false;
+      return !need.length || hit / need.length >= (need.length <= 3 ? 1 : 0.75);
     });
-    if (it.length >= 2) { const med = median(it.map(i => i.price)); it = it.filter(i => i.price >= med * 0.35 && i.price <= med * 3); }
     hidden = before - it.length;
+    // listings that don't state a variant the shopper asked for can't be compared
+    const asked = Object.keys(qa).filter(d => d !== "pack");
+    unstated = it.filter(i => asked.some(d => i.a[d] == null));
+    it = it.filter(i => !unstated.includes(i));
+    // variant dimensions that actually differ between listings
+    vdims = DIMS.filter(d => !(d in qa) && new Set(it.map(i => i.a[d]).filter(v => v != null)).size >= 2);
+    const val = (i, d) => i.a[d] != null ? i.a[d] : (d === "pack" ? 1 : null);
+    if (vdims.length) {
+      const noVar = it.filter(i => vdims.some(d => val(i, d) == null));
+      unstated.push(...noVar);
+      it = it.filter(i => !noVar.includes(i));
+      const map = new Map();
+      for (const i of it) {
+        const k = vdims.map(d => val(i, d)).join("|");
+        if (!map.has(k)) map.set(k, { key: k, vals: vdims.map(d => val(i, d)), items: [] });
+        map.get(k).items.push(i);
+      }
+      groups = [...map.values()];
+      for (const g of groups) {
+        if (g.items.length >= 3) { const med = median(g.items.map(i => i.price)); g.items = g.items.filter(i => i.price >= med * 0.35 && i.price <= med * 3); }
+        g.stores = new Set(g.items.map(i => i.store)).size;
+        g.min = Math.min(...g.items.map(i => i.price));
+        g.label = vdims.map((d, n) => dimLabel(d, g.vals[n])).join(" · ");
+      }
+      groups = groups.filter(g => g.items.length).sort((x, y) => { for (let n = 0; n < vdims.length; n++) if (x.vals[n] !== y.vals[n]) return x.vals[n] - y.vals[n]; return 0; });
+      if (!groups.some(g => g.key === state.variant)) {
+        const top = groups.find(g => g.stores >= 2) || [...groups].sort((x, y) => y.stores - x.stores || x.min - y.min)[0];
+        state.variant = top ? top.key : null;
+      }
+      const cur = groups.find(g => g.key === state.variant);
+      it = cur ? cur.items : [];
+    } else if (it.length >= 3) {
+      const med = median(it.map(i => i.price));
+      it = it.filter(i => i.price >= med * 0.35 && i.price <= med * 3);
+    }
   }
+  if (unstated.length && it.length) { const med = median(it.map(i => i.price)); unstated = unstated.filter(i => i.price >= med * 0.6 && i.price <= med * 1.6); }
   const stores = [...new Set(it.map(i => i.store))];
   it.sort((a,b) => a.price - b.price);
-  if (state.store) it = it.filter(i => i.store === state.store);
-  else { const seen = new Set(); it = it.filter(i => !seen.has(i.store) && seen.add(i.store)); }
-  return { it, hidden, usedHidden, unvHidden, stores };
+  unstated.sort((a,b) => a.price - b.price);
+  if (state.store) { it = it.filter(i => i.store === state.store); unstated = unstated.filter(i => i.store === state.store); }
+  else { const seen = new Set(); it = it.filter(i => !seen.has(i.store) && seen.add(i.store)); const s2 = new Set(); unstated = unstated.filter(i => !s2.has(i.store) && s2.add(i.store)); }
+  return { it, hidden, usedHidden, unvHidden, stores, groups, vdims, unstated };
 }
 
 /* ---------- render ---------- */
@@ -417,18 +517,29 @@ function thumb(i) {
 }
 function metaBits(i) {
   const b = [fav(i.store) + `<span class="store">${esc(i.store)}</span>` + (isTrusted(i.store) ? ` <span class="ok">✓ Verified</span>` : ` <span class="pill">Unverified</span>`)];
+  if (i.direct) b.push(`<span class="src-direct" title="Price read from ${esc(i.store)}'s own search results">Live from store</span>`);
   if (i.rating) b.push(`★ ${esc(i.rating)}${i.reviews ? ` (${esc(new Intl.NumberFormat("en-IN").format(i.reviews))})` : ""}`);
   if (i.delivery) b.push(esc(i.delivery));
   if (i.condition) b.push(`<span class="pill">${esc(i.condition)}</span>`);
   return b.join(" · ");
 }
 function render() {
-  let { it, hidden, usedHidden, unvHidden, stores } = visibleItems();
-  if (!it.length && state.items.length && !state.unverified) { state.unverified = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
-  if (!it.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores } = visibleItems()); }
+  let { it, hidden, usedHidden, unvHidden, stores, groups, vdims, unstated } = visibleItems();
+  if (!it.length && !unstated.length && state.items.length && !state.unverified) { state.unverified = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores, groups, vdims, unstated } = visibleItems()); }
+  if (!it.length && !unstated.length && state.items.length && (state.hideOdd || !state.used)) { state.hideOdd = false; state.used = true; state.auto = true; ({ it, hidden, usedHidden, unvHidden, stores, groups, vdims, unstated } = visibleItems()); }
   const R = $("results");
+  if (!it.length && !unstated.length) {
+    R.innerHTML = state.pending ? `<p style="color:var(--ink2);margin:0 0 12px">Still checking stores…</p><div class="skel big"></div><div class="skel"></div>`
+      : `<div class="empty"><h2 style="margin:0 0 6px;color:var(--ink)">No offers found for “${esc(state.q)}”</h2><p>Try fewer or different words, or check the stores directly below.</p></div>`;
+    storeLinks(state.q); return;
+  }
+  const cur = groups.find(g => g.key === state.variant);
+  const unRows = unstated.length ? `<details class="unstated"><summary>${unstated.length} more listing${unstated.length > 1 ? "s" : ""} not compared — the seller doesn't say which ${[...new Set((vdims.length ? vdims : Object.keys(attrs(state.q, true))).map(d => dimName[d]))].join(" / ") || "variant"} it is</summary><div class="list">` + unstated.map(i => `<article class="row"><div class="rank">–</div>${thumb(i)}
+          <div><h4>${esc(i.title)}</h4><div class="meta">${metaBits(i)}</div></div>
+          <div class="p"><b>${inr(i.price)}</b></div>
+          <a class="btn ghost" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer nofollow">View</a></article>`).join("") + `</div></details>` : "";
   if (!it.length) {
-    R.innerHTML = `<div class="empty"><h2 style="margin:0 0 6px;color:var(--ink)">No offers found for “${esc(state.q)}”</h2><p>Try fewer or different words, or check the stores directly below.</p></div>`;
+    R.innerHTML = `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>No listing clearly matches this exact variant${state.pending ? " yet · still checking more stores…" : ""}.</p></div></div>` + unRows;
     storeLinks(state.q); return;
   }
   const best = it[0], hi = it[it.length - 1].price, save = hi - best.price;
@@ -437,21 +548,23 @@ function render() {
   if (it.some(i => !isTrusted(i.store))) h += `<div class="banner"><span>⚠️</span><div><b>Some sellers below are not on our verified-retailer list.</b> Check the seller's reputation before you pay.</div></div>`;
   h += `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>${it.length} offer${it.length > 1 ? "s" : ""} from ${new Set(it.map(i => i.store)).size} store${stores.length > 1 ? "s" : ""}, lowest price first${state.pending ? " · still checking more stores…" : ""}${hidden ? ` · ${hidden} likely accessories/mismatches hidden` : ""}</p></div>
         <div><label class="toggle"><input type="checkbox" id="odd" ${state.hideOdd ? "checked" : ""}> Hide accessories &amp; mismatches</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="used" ${state.used ? "checked" : ""}> Include used &amp; refurbished${usedHidden ? ` (${usedHidden})` : ""}</label><label class="toggle" style="margin-top:6px"><input type="checkbox" id="unv" ${state.unverified ? "checked" : ""}> Include unverified sellers${unvHidden ? ` (${unvHidden})` : ""}</label></div></div>`;
+  if (groups.length > 1) h += `<div class="vchips"><span class="lbl">${esc(vdims.map(d => dimName[d]).join(" & ").replace(/^./, c => c.toUpperCase()))}:</span>${groups.slice(0, 10).map(g => `<button class="vchip ${g.key === state.variant ? "on" : ""}" data-v="${esc(g.key)}">${esc(g.label)}<small>from ${inr(g.min)} · ${g.stores} store${g.stores > 1 ? "s" : ""}</small></button>`).join("")}</div><p class="vnote">Prices are compared only between listings of the same ${esc(vdims.map(d => dimName[d]).join(" and "))}.</p>`;
   if (stores.length > 1) h += `<div class="chips"><button class="chip ${state.store ? "" : "on"}" data-s="">All stores</button>${stores.map(s => `<button class="chip ${state.store === s ? "on" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
   h += `<article class="best">${thumb(best)}
-          <div style="position:relative;z-index:1"><div class="tag">🏆 Best price</div><h3>${esc(best.title)}</h3><div class="meta">${metaBits(best).replace('class="store"','class="store" style="color:#fff"')}</div></div>
+          <div style="position:relative;z-index:1"><div class="tag">🏆 Best price${cur ? " · " + esc(cur.label) : ""}</div><h3>${esc(best.title)}</h3><div class="meta">${metaBits(best).replace('class="store"','class="store" style="color:#fff"')}</div></div>
           <div class="right"><div class="price">${inr(best.price)}</div>${save > 0 ? `<div class="save">${inr(save)} less than the highest offer</div>` : ""}
           <a class="btn primary" href="${esc(safeUrl(best.link))}" target="_blank" rel="noopener noreferrer nofollow">View deal at ${esc(best.store)} →</a></div></article>`;
   h += `<div class="list">` + it.slice(1).map((i, n) => `<article class="row"><div class="rank">${n + 2}</div>${thumb(i)}
           <div><h4>${esc(i.title)}</h4><div class="meta">${metaBits(i)}</div></div>
           <div class="p"><b>${inr(i.price)}</b><span>+${inr(i.price - best.price)}</span></div>
-          <a class="btn ghost" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer nofollow">View</a></article>`).join("") + `</div>`;
+          <a class="btn ghost" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer nofollow">View</a></article>`).join("") + `</div>` + unRows;
   R.innerHTML = h;
   storeLinks(state.q);
   const odd = $("odd"); if (odd) odd.onchange = e => { state.hideOdd = e.target.checked; state.store = null; render(); };
   const used = $("used"); if (used) used.onchange = e => { state.used = e.target.checked; state.store = null; render(); };
   const unv = $("unv"); if (unv) unv.onchange = e => { state.unverified = e.target.checked; state.store = null; render(); };
   R.querySelectorAll(".chip").forEach(c => c.onclick = () => { state.store = c.dataset.s || null; render(); });
+  R.querySelectorAll(".vchip").forEach(c => c.onclick = () => { state.variant = c.dataset.v; state.store = null; render(); });
 }
 function storeLinks(q) {
   if (!q) return;
