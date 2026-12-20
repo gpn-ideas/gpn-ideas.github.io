@@ -15,13 +15,13 @@
     --cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:34px;
     --cds-font-weight-medium:600;--cds-radius:14px;
     --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:36px;--cds-pad-lg:20px;
-    --c-top5:#e5484d;--c-creative:#7c5cff;--c-nohs:#0ea5a4;
+    --c-top5:#e5484d;--c-creative:#7c5cff;--c-nohs:#0ea5a4;--c-money:#b7791f;--c-how:#2563eb;
   }
   @media (prefers-color-scheme: dark){
     :root{--color-fg:#eceef2;--color-fg-muted:#9aa4b2;--color-bg:#0f1115;--color-panel:#181b21;--color-border-line:#2a2f38;
       --cds-text-secondary:#9aa4b2;--cds-chart-grid:#252a32;--cds-chart-axis:#3a414c;
       --cds-surface-popover:#20242c;--cds-border:#343a45;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.5);
-      --c-top5:#ff6b70;--c-creative:#9d86ff;--c-nohs:#2dd4bf;}
+      --c-top5:#ff6b70;--c-creative:#9d86ff;--c-nohs:#2dd4bf;--c-money:#f0b429;--c-how:#60a5fa;}
   }
   html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:15px;line-height:1.45}
   #dash-root{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
@@ -225,7 +225,7 @@
   const __store = {}, __draws = {}, __onData = [];
   let __state = 'loading';
   const dash = {
-    colors: ['var(--c-top5)', 'var(--c-creative)', 'var(--c-nohs)'],
+    colors: ['var(--c-top5)', 'var(--c-creative)', 'var(--c-nohs)', 'var(--c-money)', 'var(--c-how)'],
     data: (id) => __store[id] || {status: __state, data: []},
     draw: (name, fn) => { __draws[name] = fn; },
     onData: (fn) => { __onData.push(fn); },
@@ -242,7 +242,7 @@
 
   const num = d3.format(',');
   const usd = (v) => '$' + d3.format(',.2f')(v);
-  const ORDER = ['top5', 'creative', 'nohs'];
+  const ORDER = ['top5', 'creative', 'nohs', 'money', 'how'];
   const colorOf = (key) => dash.colors[Math.max(ORDER.indexOf(key), 0) % dash.colors.length];
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u)) ? u : null;
   const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
