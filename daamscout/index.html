@@ -21,7 +21,7 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:clip}
 a{color:inherit}
 button{font:inherit;cursor:pointer}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 
 /* header */
 header{position:sticky;top:0;z-index:20;background:rgba(245,243,238,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -147,6 +147,41 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
   .nav-note span.t{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fav{width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;background:#fff}
+.theme{width:38px;height:38px;border-radius:12px;font-size:17px}
+.home-sec{max-width:760px;margin:22px auto 0;text-align:left}
+.home-sec h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 10px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.home-sec h2 button{border:0;background:none;color:var(--ink3);font-size:12px;text-decoration:underline;padding:4px}
+.home-sec .tries{justify-content:flex-start;margin-top:0}
+body.has-results .home-sec{display:none}
+.tries button,.chip{min-height:36px}
+.toggle{padding:3px 0}
+footer a{color:var(--ink2);margin:0 8px;cursor:pointer;text-decoration:underline}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;max-width:620px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(8,14,22,.55);backdrop-filter:blur(3px)}
+dialog .in{padding:26px 28px 28px;text-align:left}
+dialog h2{font-family:"Bricolage Grotesque",sans-serif;font-size:26px;letter-spacing:-.02em;margin:0 0 12px}
+dialog p,dialog li{color:var(--ink2);font-size:15px;margin:0 0 10px}
+dialog ul{padding-left:20px;margin:0 0 10px}
+dialog .x{float:right;border:0;background:none;font-size:24px;color:var(--ink3);line-height:1;padding:4px 8px}
+@media (max-width:720px){
+  .best{grid-template-columns:96px 1fr;gap:14px}
+  .best .thumb{width:96px;height:96px}
+  .best .right{grid-column:1/-1}
+  .best .btn.primary{width:100%;justify-content:center}
+  .res-head{align-items:flex-start;flex-direction:column}
+}
+[data-theme="dark"]{--ink:#e8edf3;--ink2:#a9b4c3;--ink3:#7d8898;--bg:#0b131c;--card:#131e2a;--line:#233141;--brand:#35c491;--brand-d:#8be6c0;--brand-soft:#11362b;--warn:#f0b354;--warn-soft:#3a2c0d;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.6)}
+[data-theme="dark"] header{background:rgba(11,19,28,.86)}
+[data-theme="dark"] .logo-mark,[data-theme="dark"] .go,[data-theme="dark"] .chip.on{background:#35c491;color:#06241a;border-color:#35c491}
+[data-theme="dark"] .go:hover{background:#4ad3a1}
+[data-theme="dark"] .icon-btn,[data-theme="dark"] .btn.ghost,[data-theme="dark"] .photo-chip,[data-theme="dark"] .stores a,[data-theme="dark"] .tries button{background:#1c2a39;color:var(--ink)}
+[data-theme="dark"] .icon-btn:hover,[data-theme="dark"] .btn.ghost:hover{background:#26384b}
+[data-theme="dark"] .banner{border-color:#5a4513;color:#f3d38a}
+[data-theme="dark"] .banner.err{background:#3a1616;border-color:#6b2a2a;color:#f3b8b8}
+[data-theme="dark"] .skel{background:linear-gradient(90deg,#16222f 25%,#1e2d3d 50%,#16222f 75%);background-size:200% 100%}
+[data-theme="dark"] .best{background:linear-gradient(135deg,#17293a,#1d3d55)}
+[data-theme="dark"] .row:hover{border-color:#35485c}
 </style>
 </head>
 <body>
@@ -154,7 +189,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
 <header id="hdr">
   <div class="wrap nav">
     <a class="logo" href="./"><div class="logo-mark">₹</div><span>Daam<b>Scout</b></span></a>
-    <div class="nav-note"><i class="dot" id="modeDot"></i><span class="t" id="modeText">Live prices · India</span></div>
+    <div class="nav-note"><i class="dot" id="modeDot"></i><span class="t" id="modeText">Live prices · India</span><button type="button" class="icon-btn theme" id="themeBtn" aria-label="Switch between light and dark" title="Light / dark">◐</button></div>
   </div>
 </header>
 
@@ -179,7 +214,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
       <input type="file" id="file" accept="image/*" hidden>
     </form>
     <div class="hint">Tip: drop or paste a product photo into the search box.</div>
-    <div class="tries" id="tries"></div>
+    <div class="home-sec" id="recentSec" hidden><h2><span>Your recent searches</span><button type="button" id="recentClear">Clear</button></h2><div class="tries" id="recent"></div></div>
+    <div class="home-sec"><h2><span>Popular searches</span></h2><div class="tries" id="tries"></div></div>
 
     <div class="how">
       <div><div class="n">01</div><h3>Search by words or photo</h3><p>Any product at all — electronics, groceries, fashion, tools, toys.</p></div>
@@ -191,7 +227,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);fo
   <section id="results" aria-live="polite"></section>
 </main>
 
-<footer><div class="wrap">DaamScout compares publicly listed prices. Prices, stock and delivery charges can change — always confirm on the store's page before buying.</div></footer>
+<footer><div class="wrap">DaamScout compares publicly listed prices. Prices, stock and delivery charges can change — always confirm on the store's page before buying.<div style="margin-top:12px"><a data-dlg="dAbout">About</a><a data-dlg="dHow">How it works</a><a data-dlg="dPrivacy">Privacy</a></div></div></footer>
+<dialog id="dAbout"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>About DaamScout</h2><p>DaamScout is a free price-comparison tool for shoppers in India. Search for any product by name or photo and it lists the lowest price it can find at each store, cheapest first.</p><p>It is independent: stores do not pay to be listed, and results are ordered only by price.</p><p>DaamScout does not sell anything. You always buy from the store, on the store's own site.</p></div></dialog>
+<dialog id="dHow"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>How it works</h2><ul><li><b>You search.</b> Type a product or attach a photo. A photo is turned into a product name that you can edit.</li><li><b>We collect offers.</b> Prices come from Google Shopping India and Amazon India listings at the time of your search.</li><li><b>We clean the list.</b> Accessories, wrong models, used items, import sellers and unusual prices are hidden. Only retailers on our verified list are shown unless you choose to include others.</li><li><b>Lowest price first.</b> One offer per store, cheapest on top.</li></ul><p>Prices can be up to 6 hours old and may not include delivery charges or bank offers, so confirm on the store's page before buying.</p></div></dialog>
+<dialog id="dPrivacy"><div class="in"><button class="x" data-close aria-label="Close">×</button><h2>Privacy</h2><ul><li>No account, no sign-up and no advertising trackers.</li><li>Your search words are sent to our server and to the price-data services it uses, only to fetch results.</li><li>A photo you attach is sent to our server only to recognise the product. We do not store it.</li><li>Your recent searches and light/dark choice are kept only in your own browser. Use “Clear” to remove them.</li><li>Fonts and store icons load from Google, which receives a normal page request from your browser.</li></ul></div></dialog>
 
 <script>
 /* ============ CONFIG ============
@@ -213,10 +252,12 @@ const STORES = [
   ["Nykaa", q=>`https://www.nykaa.com/search/result/?q=${q}`],
   ["Snapdeal", q=>`https://www.snapdeal.com/search?keyword=${q}`]
 ];
-const TRIES = ["iPhone 16 128GB","Prestige induction cooktop","Nike running shoes men","Samsung 43 inch 4K TV","Milton water bottle 1 litre"];
+const TRIES = ["iPhone 16 128GB","Prestige induction cooktop","Nike running shoes men","Samsung 43 inch 4K TV","Milton water bottle 1 litre","boAt Airdopes 141","Prestige pressure cooker 5 litre","HP 15 laptop i5 16GB"];
 
 const TRUSTED = new Set("amazon amazonin flipkart shopsy shopsybyflipkart croma cromaretail reliancedigital vijaysales tatacliq tatacliqluxury jiomart myntra ajio nykaa nykaafashion meesho snapdeal samsung samsungindia samsungshop apple appleindia iplanet aptronix imagine imagineonline unicorn unicornstore maplestore sangeetha sangeethamobiles poorvika poorvikamobiles bajajelectronics zepto blinkit bigbasket swiggyinstamart instamart pepperfry firstcry decathlon boat boatlifestyle oneplus oneplusindia mi miindia xiaomi xiaomiindia realme oppo vivo motorola lenskart pharmeasy tata1mg 1mg netmeds apollopharmacy purplle tira tirabeauty ikea urbanladder dmart dmartready hp hpindia dell dellindia lenovo lenovoindia asus lg lgindia sony sonycenter sonyindia philips ttkprestige ttkprestigelimited milton nike adidas puma bata titan fastrack fabindia westside shoppersstop lifestylestores pantaloons maxfashion hm zara uniqlo healthkart crossword bookswagon cashify hamleys woodland mamaearth wakefit hometown nilkamal havells bajajmall luluhypermarket naturesbasket moglix industrybuying".split(" "));
 const isTrusted = s => TRUSTED.has(String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
+const DOMAINS = {amazon:"amazon.in",flipkart:"flipkart.com",shopsybyflipkart:"shopsy.in",croma:"croma.com",reliancedigital:"reliancedigital.in",vijaysales:"vijaysales.com",tatacliq:"tatacliq.com",jiomart:"jiomart.com",myntra:"myntra.com",ajio:"ajio.com",nykaa:"nykaa.com",meesho:"meesho.com",snapdeal:"snapdeal.com",samsung:"samsung.com",apple:"apple.com",bigbasket:"bigbasket.com",blinkit:"blinkit.com",pepperfry:"pepperfry.com",firstcry:"firstcry.com",decathlon:"decathlon.in",lenskart:"lenskart.com",ikea:"ikea.com"};
+const fav = s => { const d = DOMAINS[String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "")]; return d ? `<img class="fav" src="https://www.google.com/s2/favicons?sz=64&domain=${d}" alt="" loading="lazy">` : ""; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(n);
@@ -229,6 +270,25 @@ if (!API_BASE) { $("modeDot").classList.add("demo"); $("modeText").textContent =
 addEventListener("scroll", () => $("hdr").classList.toggle("scrolled", scrollY > 8));
 $("tries").innerHTML = TRIES.map(t => `<button type="button">${esc(t)}</button>`).join("");
 $("tries").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; run(); } });
+
+const getRecent = () => { try { return JSON.parse(localStorage.getItem("ds-recent") || "[]"); } catch { return []; } };
+const drawRecent = () => { const r = getRecent(); $("recentSec").hidden = !r.length; $("recent").innerHTML = r.map(t => `<button type="button">${esc(t)}</button>`).join(""); };
+const addRecent = q => { try { const r = [q, ...getRecent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 8); localStorage.setItem("ds-recent", JSON.stringify(r)); } catch {} drawRecent(); };
+$("recent").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; run(); } });
+$("recentClear").onclick = () => { try { localStorage.removeItem("ds-recent"); } catch {} drawRecent(); };
+drawRecent();
+
+/* ---------- light / dark ---------- */
+let savedTheme = null; try { savedTheme = localStorage.getItem("ds-theme"); } catch {}
+document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("ds-theme", t); } catch {} };
+
+/* ---------- about / how / privacy ---------- */
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-dlg]");
+  if (o) { $(o.dataset.dlg).showModal(); return; }
+  if (e.target.closest("[data-close]") || e.target.tagName === "DIALOG") { const d = e.target.closest("dialog"); if (d) d.close(); }
+});
 
 /* ---------- photo input ---------- */
 $("camBtn").onclick = () => $("file").click();
@@ -285,7 +345,7 @@ async function run() {
       if (!r.ok) throw new Error(d.error || "Search failed. Please try again.");
       state.items = d.items || []; state.demo = false;
     }
-    render();
+    render(); if (state.items.length) addRecent(q);
   } catch (err) {
     $("results").innerHTML = ""; banner(err.message || "Something went wrong.", true); storeLinks(q);
   } finally { $("goBtn").disabled = false; }
@@ -335,7 +395,7 @@ function thumb(i) {
                  : `<div class="thumb"><span class="ph">${esc((i.store || "?")[0])}</span></div>`;
 }
 function metaBits(i) {
-  const b = [`<span class="store">${esc(i.store)}</span>` + (isTrusted(i.store) ? ` <span class="ok">✓ Verified</span>` : ` <span class="pill">Unverified</span>`)];
+  const b = [fav(i.store) + `<span class="store">${esc(i.store)}</span>` + (isTrusted(i.store) ? ` <span class="ok">✓ Verified</span>` : ` <span class="pill">Unverified</span>`)];
   if (i.rating) b.push(`★ ${esc(i.rating)}${i.reviews ? ` (${esc(new Intl.NumberFormat("en-IN").format(i.reviews))})` : ""}`);
   if (i.delivery) b.push(esc(i.delivery));
   if (i.condition) b.push(`<span class="pill">${esc(i.condition)}</span>`);
@@ -375,7 +435,7 @@ function render() {
 function storeLinks(q) {
   if (!q) return;
   const e = encodeURIComponent(q);
-  $("results").insertAdjacentHTML("beforeend", `<div class="stores"><h3>Check the stores yourself</h3><p>Open the same search directly on each site.</p><div class="grid">${STORES.map(([n, f]) => `<a href="${esc(f(e))}" target="_blank" rel="noopener noreferrer nofollow">${esc(n)} ↗</a>`).join("")}</div></div>`);
+  $("results").insertAdjacentHTML("beforeend", `<div class="stores"><h3>Check the stores yourself</h3><p>Open the same search directly on each site.</p><div class="grid">${STORES.map(([n, f]) => `<a href="${esc(f(e))}" target="_blank" rel="noopener noreferrer nofollow">${fav(n)}${esc(n)} ↗</a>`).join("")}</div></div>`);
 }
 
 /* ---------- demo data (used only while API_BASE is empty) ---------- */
