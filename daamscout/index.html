@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaamScout — Find the lowest price across India's stores</title>
+<meta name="description" content="Search any product by name or photo and compare prices across India's major shopping sites. Lowest price first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d1b2a; --ink2:#44536a; --ink3:#7b8798;
+  --bg:#f5f3ee; --card:#ffffff; --line:#e4e0d6;
+  --brand:#0b6e4f; --brand-d:#07543c; --brand-soft:#e3f3ec;
+  --gold:#f2a900; --warn:#b45309; --warn-soft:#fff4dd;
+  --radius:18px; --shadow:0 1px 2px rgba(13,27,42,.05),0 12px 32px -12px rgba(13,27,42,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(245,243,238,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:var(--gold);font-size:18px;font-weight:800}
+.logo span b{color:var(--brand)}
+.nav-note{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.dot.demo{background:var(--gold);box-shadow:0 0 0 4px var(--warn-soft)}
+
+/* hero */
+.hero{padding:56px 0 28px;text-align:center;position:relative}
+.hero::before{content:"";position:absolute;inset:-64px 0 auto 0;height:420px;z-index:-1;
+  background:radial-gradient(600px 260px at 20% 10%,rgba(11,110,79,.13),transparent 70%),radial-gradient(520px 240px at 85% 0%,rgba(242,169,0,.16),transparent 70%)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--brand-d);background:var(--brand-soft);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,6vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px}
+h1 em{font-style:normal;color:var(--brand);position:relative;white-space:nowrap}
+h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.16em;background:var(--gold);opacity:.55;border-radius:4px;z-index:-1}
+.sub{font-size:clamp(16px,2.2vw,19px);color:var(--ink2);max-width:600px;margin:0 auto 30px}
+body.has-results .hero{padding:26px 0 14px}
+body.has-results .eyebrow,body.has-results h1,body.has-results .sub,body.has-results .how{display:none}
+
+/* search */
+.search{max-width:760px;margin:0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:8px;transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--brand);box-shadow:0 0 0 5px rgba(11,110,79,.12),var(--shadow)}
+.search.drag{border-color:var(--brand);border-style:dashed;background:var(--brand-soft)}
+.search-row{display:flex;align-items:center;gap:6px}
+.search input[type=text]{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:18px;padding:14px 12px;color:var(--ink)}
+.search input::placeholder{color:var(--ink3)}
+.icon-btn{flex:none;width:48px;height:48px;border-radius:14px;border:0;background:#f1eee7;color:var(--ink);display:grid;place-items:center;transition:background .15s}
+.icon-btn:hover{background:#e7e3d9}
+.go{flex:none;height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;transition:background .15s,transform .05s}
+.go:hover{background:#16304a}.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.55;cursor:default}
+.photo-chip{display:none;align-items:center;gap:10px;margin:8px 4px 2px;padding:6px 10px 6px 6px;background:#f1eee7;border-radius:12px;font-size:14px;color:var(--ink2);width:fit-content;max-width:100%}
+.photo-chip.on{display:flex}
+.photo-chip img{width:40px;height:40px;object-fit:cover;border-radius:8px}
+.photo-chip button{border:0;background:none;color:var(--ink3);font-size:18px;line-height:1;padding:2px 4px}
+.hint{font-size:13px;color:var(--ink3);margin-top:12px}
+.tries{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.tries button{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink2)}
+.tries button:hover{border-color:var(--ink);color:var(--ink)}
+body.has-results .tries,body.has-results .hint{display:none}
+
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:48px 0 20px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.how .n{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:15px;color:var(--brand);margin-bottom:6px}
+.how h3{margin:0 0 4px;font-size:17px}
+.how p{margin:0;color:var(--ink2);font-size:15px}
+
+/* results */
+#results{padding:8px 0 40px}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border:1px solid #f3dca4;color:#7a4a05;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.banner.err{background:#fdecec;border-color:#f3b8b8;color:#8f1d1d}
+.res-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.res-head h2{font-family:"Bricolage Grotesque",sans-serif;font-size:24px;letter-spacing:-.02em;margin:0}
+.res-head p{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);user-select:none;cursor:pointer}
+.toggle input{accent-color:var(--brand);width:16px;height:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.best{position:relative;display:grid;grid-template-columns:150px 1fr auto;gap:22px;align-items:center;background:linear-gradient(135deg,#0d1b2a,#12324a);color:#fff;border-radius:24px;padding:26px;box-shadow:0 24px 48px -24px rgba(13,27,42,.6);margin-bottom:18px;overflow:hidden}
+.best::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,169,0,.28),transparent 65%)}
+.best .tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#201500;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;margin-bottom:10px}
+.best h3{margin:0 0 6px;font-size:19px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.best .meta{color:#b9c6d6;font-size:14px}
+.best .price{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,5vw,46px);letter-spacing:-.03em;line-height:1}
+.best .save{color:#7fe3b8;font-size:14px;font-weight:600;margin-top:6px}
+.best .right{text-align:right;position:relative;z-index:1}
+.thumb{width:150px;height:150px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb .ph{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:40px;color:var(--ink3)}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;border-radius:12px;padding:11px 18px;font-size:15px;border:0}
+.btn.primary{background:var(--brand);color:#fff;margin-top:14px}
+.btn.primary:hover{background:#0d8660}
+.btn.ghost{background:#f1eee7;color:var(--ink)}
+.btn.ghost:hover{background:#e7e3d9}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:34px 72px 1fr auto auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.row:hover{border-color:#cfc9bb;transform:translateY(-1px);box-shadow:var(--shadow)}
+.rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;color:var(--ink3);font-size:15px;text-align:center}
+.row .thumb{width:72px;height:72px;border-radius:12px;border:1px solid var(--line)}
+.row .thumb .ph{font-size:24px}
+.row h4{margin:0 0 4px;font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .meta{font-size:13px;color:var(--ink2);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.store{font-weight:700;color:var(--ink)}
+.row .p{text-align:right;white-space:nowrap}
+.row .p b{font-family:"Bricolage Grotesque",sans-serif;font-size:21px;letter-spacing:-.02em}
+.row .p span{display:block;font-size:12px;color:var(--warn);font-weight:600}
+.pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+
+.stores{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.stores h3{margin:0 0 4px;font-size:17px}
+.stores p{margin:0 0 14px;color:var(--ink2);font-size:14px}
+.stores .grid{display:flex;flex-wrap:wrap;gap:8px}
+.stores a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;background:#faf9f6}
+.stores a:hover{border-color:var(--ink)}
+
+.empty{text-align:center;padding:48px 20px;color:var(--ink2)}
+.skel{height:100px;border-radius:var(--radius);background:linear-gradient(90deg,#ebe8e0 25%,#f4f2ec 50%,#ebe8e0 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+.skel.big{height:200px;border-radius:24px}
+@keyframes sh{to{background-position:-200% 0}}
+
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink3);font-size:13px;text-align:center}
+
+@media (max-width:720px){
+  .how{grid-template-columns:1fr}
+  .best{grid-template-columns:1fr;text-align:left;padding:20px}
+  .best .right{text-align:left}
+  .best .thumb{width:110px;height:110px}
+  .row{grid-template-columns:56px 1fr auto;gap:12px}
+  .row .rank{display:none}
+  .row .thumb{width:56px;height:56px}
+  .row .btn{grid-column:1/-1;justify-content:center}
+  .go span{display:none}.go{padding:0 16px}
+  .nav-note span.t{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="logo" href="./"><div class="logo-mark">₹</div><span>Daam<b>Scout</b></span></a>
+    <div class="nav-note"><i class="dot" id="modeDot"></i><span class="t" id="modeText">Live prices · India</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">🇮🇳 One search · every major Indian store</div>
+    <h1>Never overpay.<br>Find the <em>lowest price</em> first.</h1>
+    <p class="sub">Type what you want or snap a photo of it. We compare prices across India's shopping sites and put the cheapest deal on top.</p>
+
+    <form class="search" id="form" autocomplete="off">
+      <div class="search-row">
+        <input type="text" id="q" placeholder="Search anything — “boAt Airdopes 141”, “pressure cooker 5 litre”…" aria-label="Product to search">
+        <button type="button" class="icon-btn" id="camBtn" title="Search with a photo" aria-label="Search with a photo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button type="submit" class="go" id="goBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Compare prices</span>
+        </button>
+      </div>
+      <div class="photo-chip" id="chip"><img id="chipImg" alt=""><span id="chipTxt">Photo attached</span><button type="button" id="chipX" aria-label="Remove photo">×</button></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </form>
+    <div class="hint">Tip: drop or paste a product photo into the search box.</div>
+    <div class="tries" id="tries"></div>
+
+    <div class="how">
+      <div><div class="n">01</div><h3>Search by words or photo</h3><p>Any product at all — electronics, groceries, fashion, tools, toys.</p></div>
+      <div><div class="n">02</div><h3>We scan the stores</h3><p>Offers from across India's online shops are gathered in one pass.</p></div>
+      <div><div class="n">03</div><h3>Lowest price on top</h3><p>The best deal is highlighted, the rest follow in rising price order.</p></div>
+    </div>
+  </section>
+
+  <section id="results" aria-live="polite"></section>
+</main>
+
+<footer><div class="wrap">DaamScout compares publicly listed prices. Prices, stock and delivery charges can change — always confirm on the store's page before buying.</div></footer>
+
+<script>
+/* ============ CONFIG ============
+   Paste your Cloudflare Worker URL here (no trailing slash) to switch on live prices
+   and photo search, e.g. "https://daamscout-api.yourname.workers.dev".
+   While it is empty the site runs in DEMO mode with clearly-labelled sample prices. */
+const API_BASE = "";
+
+const STORES = [
+  ["Amazon", q=>`https://www.amazon.in/s?k=${q}`],
+  ["Flipkart", q=>`https://www.flipkart.com/search?q=${q}`],
+  ["Croma", q=>`https://www.croma.com/searchB?q=${q}%3Arelevance`],
+  ["Reliance Digital", q=>`https://www.reliancedigital.in/search?q=${q}`],
+  ["Tata CLiQ", q=>`https://www.tatacliq.com/search/?searchCategory=all&text=${q}`],
+  ["JioMart", q=>`https://www.jiomart.com/search/${q}`],
+  ["Meesho", q=>`https://www.meesho.com/search?q=${q}`],
+  ["Myntra", q=>`https://www.myntra.com/${q}`],
+  ["Ajio", q=>`https://www.ajio.com/search/?text=${q}`],
+  ["Nykaa", q=>`https://www.nykaa.com/search/result/?q=${q}`],
+  ["Snapdeal", q=>`https://www.snapdeal.com/search?keyword=${q}`]
+];
+const TRIES = ["iPhone 16 128GB","Prestige induction cooktop","Nike running shoes men","Samsung 43 inch 4K TV","Milton water bottle 1 litre"];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + new Intl.NumberFormat("en-IN",{maximumFractionDigits:0}).format(n);
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+
+const state = { q:"", items:[], demo:false, hideOdd:true, store:null, photo:null };
+
+/* ---------- mode indicator ---------- */
+if (!API_BASE) { $("modeDot").classList.add("demo"); $("modeText").textContent = "Demo mode · sample prices"; }
+addEventListener("scroll", () => $("hdr").classList.toggle("scrolled", scrollY > 8));
+$("tries").innerHTML = TRIES.map(t => `<button type="button">${esc(t)}</button>`).join("");
+$("tries").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; run(); } });
+
+/* ---------- photo input ---------- */
+$("camBtn").onclick = () => $("file").click();
+$("file").onchange = e => e.target.files[0] && setPhoto(e.target.files[0]);
+$("chipX").onclick = clearPhoto;
+const form = $("form");
+["dragenter","dragover"].forEach(t => form.addEventListener(t, e => { e.preventDefault(); form.classList.add("drag"); }));
+["dragleave","drop"].forEach(t => form.addEventListener(t, e => { e.preventDefault(); form.classList.remove("drag"); }));
+form.addEventListener("drop", e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (f) setPhoto(f); });
+addEventListener("paste", e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/")); if (it) setPhoto(it.getAsFile()); });
+
+async function setPhoto(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 768 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    state.photo = c.toDataURL("image/jpeg", 0.82);
+    $("chipImg").src = state.photo; $("chipTxt").textContent = "Photo attached — press Compare prices";
+    $("chip").classList.add("on");
+  } catch { banner("That file couldn't be read as an image. Try a JPG or PNG.", true); }
+  $("file").value = "";
+}
+function clearPhoto() { state.photo = null; $("chip").classList.remove("on"); }
+
+/* ---------- search flow ---------- */
+form.addEventListener("submit", e => { e.preventDefault(); run(); });
+
+async function run() {
+  let q = $("q").value.trim();
+  if (!q && !state.photo) { $("q").focus(); return; }
+  document.body.classList.add("has-results");
+  $("goBtn").disabled = true;
+  loading(state.photo && !q ? "Recognising the product in your photo…" : "Scanning stores…");
+  try {
+    if (state.photo) {
+      if (!API_BASE) {
+        if (!q) throw new Error("Photo search needs the live backend. In demo mode, please type the product name as well.");
+      } else {
+        const r = await fetch(API_BASE + "/identify", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ image:state.photo, hint:q }) });
+        const d = await r.json();
+        if (!r.ok || !d.query) throw new Error(d.error || "Couldn't recognise the product. Try a clearer photo or type its name.");
+        q = d.query; $("q").value = q;
+        $("chipTxt").textContent = "Recognised as: " + q;
+        loading("Scanning stores…");
+      }
+    }
+    state.q = q; state.store = null;
+    if (!API_BASE) { await new Promise(r => setTimeout(r, 650)); state.items = demoData(q); state.demo = true; }
+    else {
+      const r = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Search failed. Please try again.");
+      state.items = d.items || []; state.demo = false;
+    }
+    render();
+  } catch (err) {
+    $("results").innerHTML = ""; banner(err.message || "Something went wrong.", true); storeLinks(q);
+  } finally { $("goBtn").disabled = false; }
+}
+
+function loading(msg) {
+  $("results").innerHTML = `<p style="color:var(--ink2);margin:0 0 12px">${esc(msg)}</p><div class="skel big"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+}
+function banner(msg, err) {
+  $("results").insertAdjacentHTML("afterbegin", `<div class="banner ${err ? "err" : ""}"><span>${err ? "⚠️" : "ℹ️"}</span><div>${esc(msg)}</div></div>`);
+}
+
+/* ---------- filtering: keep accessories / mismatches from winning ---------- */
+function median(a) { const s = [...a].sort((x,y) => x-y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; }
+function visibleItems() {
+  let it = state.items.filter(i => i.price > 0);
+  let hidden = 0;
+  if (state.hideOdd && it.length >= 5) {
+    const words = state.q.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    const med = median(it.map(i => i.price));
+    const before = it.length;
+    it = it.filter(i => {
+      const t = i.title.toLowerCase();
+      const hit = words.filter(w => t.includes(w)).length;
+      const relevant = !words.length || hit / words.length >= 0.5;
+      return relevant && i.price >= med * 0.35;     // far-below-median listings are usually cases, cables, spare parts
+    });
+    hidden = before - it.length;
+  }
+  const stores = [...new Set(it.map(i => i.store))];
+  if (state.store) it = it.filter(i => i.store === state.store);
+  it.sort((a,b) => a.price - b.price);
+  return { it, hidden, stores };
+}
+
+/* ---------- render ---------- */
+function thumb(i) {
+  return i.image ? `<div class="thumb"><img src="${esc(safeUrl(i.image))}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`
+                 : `<div class="thumb"><span class="ph">${esc((i.store || "?")[0])}</span></div>`;
+}
+function metaBits(i) {
+  const b = [`<span class="store">${esc(i.store)}</span>`];
+  if (i.rating) b.push(`★ ${esc(i.rating)}${i.reviews ? ` (${esc(new Intl.NumberFormat("en-IN").format(i.reviews))})` : ""}`);
+  if (i.delivery) b.push(esc(i.delivery));
+  if (i.condition) b.push(`<span class="pill">${esc(i.condition)}</span>`);
+  return b.join(" · ");
+}
+function render() {
+  const { it, hidden, stores } = visibleItems();
+  const R = $("results");
+  if (!it.length) {
+    R.innerHTML = `<div class="empty"><h2 style="margin:0 0 6px;color:var(--ink)">No offers found for “${esc(state.q)}”</h2><p>Try fewer or different words, or check the stores directly below.</p></div>`;
+    storeLinks(state.q); return;
+  }
+  const best = it[0], hi = it[it.length - 1].price, save = hi - best.price;
+  let h = "";
+  if (state.demo) h += `<div class="banner"><span>ℹ️</span><div><b>Demo mode — these are sample prices, not real ones.</b> The layout and flow are exactly what the live site will show. Connect the backend (see README) to get real prices.</div></div>`;
+  h += `<div class="res-head"><div><h2>“${esc(state.q)}”</h2><p>${it.length} offer${it.length > 1 ? "s" : ""} from ${new Set(it.map(i => i.store)).size} store${stores.length > 1 ? "s" : ""}, lowest price first${hidden ? ` · ${hidden} likely accessories/mismatches hidden` : ""}</p></div>
+        <label class="toggle"><input type="checkbox" id="odd" ${state.hideOdd ? "checked" : ""}> Hide accessories &amp; mismatches</label></div>`;
+  if (stores.length > 1) h += `<div class="chips"><button class="chip ${state.store ? "" : "on"}" data-s="">All stores</button>${stores.map(s => `<button class="chip ${state.store === s ? "on" : ""}" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+  h += `<article class="best">${thumb(best)}
+          <div style="position:relative;z-index:1"><div class="tag">🏆 Best price</div><h3>${esc(best.title)}</h3><div class="meta">${metaBits(best).replace('class="store"','class="store" style="color:#fff"')}</div></div>
+          <div class="right"><div class="price">${inr(best.price)}</div>${save > 0 ? `<div class="save">${inr(save)} less than the highest offer</div>` : ""}
+          <a class="btn primary" href="${esc(safeUrl(best.link))}" target="_blank" rel="noopener noreferrer nofollow">Go to ${esc(best.store)} →</a></div></article>`;
+  h += `<div class="list">` + it.slice(1).map((i, n) => `<article class="row"><div class="rank">${n + 2}</div>${thumb(i)}
+          <div><h4>${esc(i.title)}</h4><div class="meta">${metaBits(i)}</div></div>
+          <div class="p"><b>${inr(i.price)}</b><span>+${inr(i.price - best.price)}</span></div>
+          <a class="btn ghost" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer nofollow">View</a></article>`).join("") + `</div>`;
+  R.innerHTML = h;
+  storeLinks(state.q);
+  const odd = $("odd"); if (odd) odd.onchange = e => { state.hideOdd = e.target.checked; state.store = null; render(); };
+  R.querySelectorAll(".chip").forEach(c => c.onclick = () => { state.store = c.dataset.s || null; render(); });
+}
+function storeLinks(q) {
+  if (!q) return;
+  const e = encodeURIComponent(q);
+  $("results").insertAdjacentHTML("beforeend", `<div class="stores"><h3>Check the stores yourself</h3><p>Open the same search directly on each site.</p><div class="grid">${STORES.map(([n, f]) => `<a href="${esc(f(e))}" target="_blank" rel="noopener noreferrer nofollow">${esc(n)} ↗</a>`).join("")}</div></div>`);
+}
+
+/* ---------- demo data (used only while API_BASE is empty) ---------- */
+function demoData(q) {
+  let h = 2166136261; for (const c of q.toLowerCase()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const rnd = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const base = Math.round((400 + rnd() * rnd() * 60000) / 10) * 10;
+  const e = encodeURIComponent(q);
+  const out = STORES.slice(0, 9).map(([n, f]) => ({
+    title: `${q} — sample listing on ${n}`, store: n, price: Math.round(base * (0.9 + rnd() * 0.28)) - 1,
+    link: f(e), image: "", rating: (3.8 + rnd() * 1.1).toFixed(1), reviews: Math.round(rnd() * 9000) + 12,
+    delivery: rnd() > 0.45 ? "Free delivery" : "", condition: ""
+  }));
+  out.push({ title: `Cover / accessory for ${q} — sample`, store: "Meesho", price: Math.round(base * 0.04) + 99, link: STORES[6][1](e), image: "", rating: "4.0", reviews: 210, delivery: "", condition: "" });
+  return out;
+}
+</script>
+</body>
+</html>
