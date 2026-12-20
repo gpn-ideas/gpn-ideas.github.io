@@ -397,7 +397,7 @@ function visibleItems() {
       if (brandLike && !(first.length > 3 ? (t.includes(first) || tight.includes(first)) : tw.includes(first)) && !(modelish && rest.every(w => t.includes(w) || tight.includes(w)))) return false;
       if (VARIANTS.some(v => tw.includes(v) && !words.includes(v))) return false;
       if (ACC.some(v => tw.includes(v) && !words.includes(v))) return false;
-      if (words.some(w => /\d/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
+      if (words.some(w => /\d/.test(w) && !/^\d$/.test(w) && !(tw.includes(w) || (/[a-z]/.test(w) && tight.includes(w))))) return false;
       return !words.length || hit / words.length >= 0.5;
     });
     if (it.length >= 2) { const med = median(it.map(i => i.price)); it = it.filter(i => i.price >= med * 0.35 && i.price <= med * 3); }
