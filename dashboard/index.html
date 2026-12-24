@@ -219,13 +219,14 @@
             <th>Channel</th>
             <th>Day</th>
             <th>Title for YouTube</th>
+            <th>Goes up after (IST)</th>
             <th>Video file</th>
             <th>GitHub folder</th>
           </tr></thead>
           <tbody data-draw="pending-rows"></tbody>
         </table>
       </div>
-      <p class="yt-note yt-muted">These videos are finished and stored in your private GitHub, but are not on YouTube yet. The links open only when you are signed in to GitHub.</p>
+      <p class="yt-note yt-muted">These videos are finished and stored in your private GitHub, but are not on YouTube yet. Each one goes up by itself within an hour or two of the time shown; the time changes every day. The links open only when you are signed in to GitHub.</p>
     </section>
 
     <section id="links">
@@ -547,7 +548,7 @@
 
   dash.draw('pending-rows', (body) => {
     const g = dash.data('pending');
-    const note = (text) => { const tr = el('tr'), td = el('td', 'yt-muted', text); td.colSpan = 5; tr.append(td); body.replaceChildren(tr); };
+    const note = (text) => { const tr = el('tr'), td = el('td', 'yt-muted', text); td.colSpan = 6; tr.append(td); body.replaceChildren(tr); };
     if (g.status !== 'ok') { note(g.status === 'error' ? 'The waiting list could not be loaded.' : '—'); return; }
     if (!g.data.length) { note('Nothing is waiting. Every finished video is on YouTube.'); return; }
     body.replaceChildren(...g.data.map((r) => {
@@ -561,7 +562,7 @@
         if (r.size_mb != null) file.append(el('span', 'yt-muted', ' (' + r.size_mb + ' MB)'));
       } else file.textContent = '—';
       const folder = el('td'); folder.append(link('Open folder', r.folder_url));
-      tr.append(chan, el('td', null, 'Day ' + r.day), el('td', 'yt-vtitle', r.title), file, folder);
+      tr.append(chan, el('td', null, 'Day ' + r.day), el('td', 'yt-vtitle', r.title), el('td', null, r.goes_up || '—'), file, folder);
       return tr;
     }));
   });
