@@ -15,13 +15,13 @@
     --cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:34px;
     --cds-font-weight-medium:600;--cds-radius:14px;
     --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:36px;--cds-pad-lg:20px;
-    --c-top5:#e5484d;--c-creative:#7c5cff;--c-nohs:#0ea5a4;--c-money:#b7791f;--c-how:#2563eb;
+    --c-top5:#e5484d;--c-creative:#7c5cff;--c-nohs:#0ea5a4;--c-money:#b7791f;--c-how:#2563eb;--c-zero:#c2378a;
   }
   @media (prefers-color-scheme: dark){
     :root{--color-fg:#eceef2;--color-fg-muted:#9aa4b2;--color-bg:#0f1115;--color-panel:#181b21;--color-border-line:#2a2f38;
       --cds-text-secondary:#9aa4b2;--cds-chart-grid:#252a32;--cds-chart-axis:#3a414c;
       --cds-surface-popover:#20242c;--cds-border:#343a45;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.5);
-      --c-top5:#ff6b70;--c-creative:#9d86ff;--c-nohs:#2dd4bf;--c-money:#f0b429;--c-how:#60a5fa;}
+      --c-top5:#ff6b70;--c-creative:#9d86ff;--c-nohs:#2dd4bf;--c-money:#f0b429;--c-how:#60a5fa;--c-zero:#f472b6;}
   }
   html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:15px;line-height:1.45}
   #dash-root{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
@@ -154,7 +154,7 @@
   <section id="channels">
     <h2 class="yt-h2">Channel by channel</h2>
     <div class="yt-channels" data-draw="channel-cards" data-source="channels videos"></div>
-    <p class="yt-note yt-muted">The two bars on each card show how far the channel is from YouTube's first earning step: 500 subscribers and 3 million Shorts views in the last 90 days.</p>
+    <p class="yt-note yt-muted">The two bars on each Shorts channel's card show how far it is from YouTube's first earning step: 500 subscribers and 3 million Shorts views in the last 90 days. Zero Doubt Class makes long videos, which count watch hours instead of Shorts views.</p>
   </section>
 
   <section id="ranking">
@@ -189,6 +189,7 @@
       <li><b>Fan funding</b> (memberships, Super Thanks): 500 subscribers, 3 public uploads in the last 90 days, and 3 million Shorts views in the last 90 days.</li>
       <li><b>Ad revenue share:</b> 1,000 subscribers and 10 million Shorts views in the last 90 days.</li>
     </ol>
+    <p class="yt-note">Long videos (Zero Doubt Class) qualify on watch hours instead: fan funding at 500 subscribers, 3 public uploads in the last 90 days and 3,000 public watch hours in the last 12 months; ad revenue share at 1,000 subscribers and 4,000 public watch hours in the last 12 months. Watch hours only show in YouTube Studio, so the table below covers the Shorts channels.</p>
     <p class="yt-note yt-muted">Each channel has to qualify on its own; views are not pooled across channels. Rules as published by YouTube, checked 19 December 2026.</p>
     <div class="yt-card yt-scroll" style="margin-top:var(--cds-gap-md)">
       <table class="yt-table" data-source="channels" data-row-key="key">
@@ -205,7 +206,7 @@
       </table>
     </div>
     <p class="yt-note yt-muted">"Views a day now" is the average pace so far. With only a few days of numbers it swings a lot, so read the day counts as rough.</p>
-    <p class="yt-est" id="estimate">If all the channels were already in the ad programme, today's pace of <b data-draw="s-pace" data-source="summary" data-field="views_per_day" data-row="0">—</b> views a day would earn roughly <b data-draw="s-est-low" data-source="summary" data-field="est_month_low_usd" data-row="0">—</b> to <b data-draw="s-est-high" data-source="summary" data-field="est_month_high_usd" data-row="0">—</b> a month.</p>
+    <p class="yt-est" id="estimate">If all the Shorts channels were already in the ad programme, their pace of <b data-draw="s-pace" data-source="summary" data-field="shorts_views_per_day" data-row="0">—</b> Shorts views a day would earn roughly <b data-draw="s-est-low" data-source="summary" data-field="est_month_low_usd" data-row="0">—</b> to <b data-draw="s-est-high" data-source="summary" data-field="est_month_high_usd" data-row="0">—</b> a month.</p>
     <p class="yt-note yt-muted">That range is an assumption, not a YouTube figure: it uses US$0.01 to US$0.06 per 1,000 Shorts views. Shorts are paid from a shared pool, so the real rate varies by country and month.</p>
   </section>
   </div>
@@ -258,7 +259,7 @@
   const __store = {}, __draws = {}, __onData = [];
   let __state = 'loading';
   const dash = {
-    colors: ['var(--c-top5)', 'var(--c-creative)', 'var(--c-nohs)', 'var(--c-money)', 'var(--c-how)'],
+    colors: ['var(--c-top5)', 'var(--c-creative)', 'var(--c-nohs)', 'var(--c-money)', 'var(--c-how)', 'var(--c-zero)'],
     data: (id) => __store[id] || {status: __state, data: []},
     draw: (name, fn) => { __draws[name] = fn; },
     onData: (fn) => { __onData.push(fn); },
@@ -275,7 +276,7 @@
 
   const num = d3.format(',');
   const usd = (v) => '$' + d3.format(',.2f')(v);
-  const ORDER = ['top5', 'creative', 'nohs', 'money', 'how'];
+  const ORDER = ['top5', 'creative', 'nohs', 'money', 'how', 'zero'];
   const colorOf = (key) => dash.colors[Math.max(ORDER.indexOf(key), 0) % dash.colors.length];
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u)) ? u : null;
   const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
@@ -317,7 +318,7 @@
   figure('s-likes', 'likes', num);
   figure('s-comments', 'comments', num);
   figure('s-subs', 'subscribers', num);
-  figure('s-pace', 'views_per_day', num);
+  figure('s-pace', 'shorts_views_per_day', num);
   figure('s-est-low', 'est_month_low_usd', usd);
   figure('s-est-high', 'est_month_high_usd', usd);
   figure('s-updated', 'updated', (v) => {
@@ -361,7 +362,12 @@
       });
       card.append(stats);
       card.append(goal('Subscribers', c.subscribers, 500, c.pct_subs_500, color, 'channels', 'subscribers', where));
-      card.append(goal('Views, last 90 days', c.views_90d, 3000000, c.pct_views_3m, color, 'channels', 'views_90d', where));
+      if (c.format === 'long') {
+        // long videos qualify on watch hours, which YouTube's public counters don't give
+        card.append(el('p', 'yt-note yt-muted', 'Long videos: the next step is 3,000 public watch hours in the last 12 months (plus 500 subscribers and 3 uploads in 90 days). Watch hours only show in YouTube Studio, so this page can\u2019t track them.'));
+      } else {
+        card.append(goal('Views, last 90 days', c.views_90d, 3000000, c.pct_views_3m, color, 'channels', 'views_90d', where));
+      }
       const pace = el('p', 'yt-note');
       pace.append(document.createTextNode('Pace: '), mark(el('b', null, num(c.views_per_day)), 'channels', 'views_per_day', where),
         document.createTextNode(' views a day (' + c.pace_window + ').'));
@@ -412,7 +418,7 @@
       const tr = el('tr'), td = el('td', 'yt-muted', g.status === 'error' ? 'The channel numbers could not be loaded.' : '—');
       td.colSpan = 7; tr.append(td); body.replaceChildren(tr); return;
     }
-    body.replaceChildren(...g.data.map((c) => {
+    body.replaceChildren(...g.data.filter((c) => c.format !== 'long').map((c) => {
       const tr = el('tr');
       tr.setAttribute('data-key', enc(c.key));
       const name = el('td');
